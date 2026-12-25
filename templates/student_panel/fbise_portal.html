@@ -1,0 +1,111 @@
+{% extends 'dashboard_base.html' %}
+{% block page_title %}Federal Board (FBISE) Student Portal{% endblock %}
+{% block sidebar_nav %}{% include 'student_panel/_sidebar.html' %}{% endblock %}
+
+{% block content %}
+<div class="card-modern p-4 mb-4">
+  <div class="row align-items-center g-3">
+    <div class="col-lg-7">
+      <span class="badge bg-primary mb-1">FBISE Curriculum</span>
+      <h5 class="mb-1">{{ student.academic_class.name|default:"No Class Selected" }} {% if student.academic_class.fbise_stream %}&mdash; {{ student.academic_class.fbise_stream }}{% endif %}</h5>
+      <p class="text-muted small mb-0">Access your Federal Board subjects, syllabus, notes, past papers, examination schedules, and assigned teachers.</p>
+    </div>
+    <div class="col-lg-5">
+      <form method="post" class="d-flex gap-2">
+        {% csrf_token %}
+        <select name="academic_class" class="form-select form-select-sm">
+          {% for c in classes %}
+            <option value="{{ c.id }}" {% if student.academic_class_id == c.id %}selected{% endif %}>{{ c.name }} ({{ c.fbise_stream|default:c.get_academic_level_display }})</option>
+          {% endfor %}
+        </select>
+        <button class="btn btn-primary btn-sm text-nowrap">Switch Class</button>
+      </form>
+    </div>
+  </div>
+</div>
+
+<div class="row g-4 mb-4">
+  <!-- Subjects & Syllabus -->
+  <div class="col-lg-6">
+    <div class="card-modern p-4 h-100">
+      <h6 class="fw-bold mb-3"><i class="fa-solid fa-book text-primary me-2"></i>Subjects &amp; FBISE Syllabus</h6>
+      <div class="list-group list-group-flush">
+        {% for sub in subjects %}
+          <div class="list-group-item px-0">
+            <div class="d-flex justify-content-between">
+              <strong>{{ sub.name }} ({{ sub.code }})</strong>
+              <span class="small text-muted">{{ sub.teacher.user.get_full_name|default:"TBA" }}</span>
+            </div>
+            <p class="small text-secondary mb-0 mt-1">{{ sub.syllabus|default:"Standard FBISE curriculum." }}</p>
+          </div>
+        {% empty %}
+          <div class="text-muted small py-3">No subjects configured for this class yet.</div>
+        {% endfor %}
+      </div>
+    </div>
+  </div>
+
+  <!-- Examination Schedule & Assigned Teachers -->
+  <div class="col-lg-6">
+    <div class="card-modern p-4 mb-4">
+      <h6 class="fw-bold mb-3"><i class="fa-solid fa-calendar-days text-warning me-2"></i>Examination Schedule</h6>
+      {% for ex in exams %}
+        <div class="border-bottom pb-2 mb-2 d-flex justify-content-between">
+          <div><strong>{{ ex.name }}</strong><div class="small text-muted">{{ ex.description }}</div></div>
+          <span class="small fw-semibold text-primary">{{ ex.start_date }} to {{ ex.end_date }}</span>
+        </div>
+      {% empty %}
+        <div class="text-muted small">No examinations scheduled for this class yet.</div>
+      {% endfor %}
+    </div>
+
+    <div class="card-modern p-4">
+      <h6 class="fw-bold mb-3"><i class="fa-solid fa-chalkboard-user text-success me-2"></i>Assigned Teachers</h6>
+      <div class="row g-2">
+        {% for t in teachers %}
+          <div class="col-sm-6">
+            <div class="p-2 border rounded-3 bg-light">
+              <div class="fw-semibold small">{{ t.user.get_full_name|default:t.user.username }}</div>
+              <div class="small text-primary">{{ t.specialization }}</div>
+            </div>
+          </div>
+        {% empty %}
+          <div class="text-muted small">No teachers assigned yet.</div>
+        {% endfor %}
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Notes, Past Papers & Exam Prep Resources -->
+<div class="card-modern p-4">
+  <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+    <h6 class="fw-bold mb-0"><i class="fa-solid fa-file-lines text-danger me-2"></i>Notes, Past Papers &amp; Model Papers</h6>
+    <form method="get" class="d-flex gap-2">
+      <select name="type" class="form-select form-select-sm" onchange="this.form.submit()">
+        <option value="">All Resource Types</option>
+        {% for val, label in resource_types %}<option value="{{ val }}" {% if rtype == val %}selected{% endif %}>{{ label }}</option>{% endfor %}
+      </select>
+    </form>
+  </div>
+  <div class="row g-3">
+    {% for r in resources %}
+      <div class="col-md-6 col-lg-4">
+        <div class="p-3 border rounded-3 h-100 d-flex flex-column">
+          <span class="badge bg-info-subtle text-dark align-self-start mb-2">{{ r.get_resource_type_display }}</span>
+          <h6 class="small fw-bold">{{ r.title }}</h6>
+          <div class="small text-muted mb-2">{% if r.subject %}{{ r.subject.name }} &bull; {% endif %}{{ r.year }}</div>
+          <p class="small text-secondary flex-grow-1">{{ r.description }}</p>
+          {% if r.file %}
+            <a href="{{ r.file.url }}" target="_blank" class="btn btn-sm btn-outline-danger mt-auto"><i class="fa-solid fa-download me-1"></i> Download</a>
+          {% elif r.external_url %}
+            <a href="{{ r.external_url }}" target="_blank" class="btn btn-sm btn-outline-primary mt-auto">Open Link</a>
+          {% endif %}
+        </div>
+      </div>
+    {% empty %}
+      <div class="col-12 text-muted small py-3">No study resources uploaded for this class yet.</div>
+    {% endfor %}
+  </div>
+</div>
+{% endblock %}

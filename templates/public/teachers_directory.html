@@ -1,0 +1,55 @@
+{% extends 'base.html' %}
+{% block title %}Teachers Directory | {{ school.school_name }}{% endblock %}
+{% block body %}
+<div class="bg-light min-vh-100 py-5">
+  <div class="container">
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4">
+      <div>
+        <h2 class="mb-1">FBISE Faculty Directory</h2>
+        <p class="text-muted small mb-0">Qualified subject specialists for Grades 1–12, Matric (SSC), and Intermediate (HSSC).</p>
+      </div>
+      <a href="{% url 'core:home' %}" class="btn btn-outline-secondary btn-sm"><i class="fa-solid fa-arrow-left me-1"></i> Back to Home</a>
+    </div>
+
+    <div class="card-modern p-3 mb-4">
+      <form method="get" class="row g-2 align-items-center">
+        <div class="col-md-4"><input type="text" name="q" value="{{ q }}" class="form-control form-control-sm" placeholder="Search teacher name or subject..."></div>
+        <div class="col-md-3">
+          <select name="subject" class="form-select form-select-sm">
+            <option value="">All Subjects</option>
+            {% for s in specializations %}<option value="{{ s }}" {% if subject_filter == s %}selected{% endif %}>{{ s }}</option>{% endfor %}
+          </select>
+        </div>
+        <div class="col-md-3">
+          <select name="class_id" class="form-select form-select-sm">
+            <option value="">All Classes</option>
+            {% for c in classes %}<option value="{{ c.id }}" {% if class_filter == c.id|stringformat:"s" %}selected{% endif %}>{{ c.name }}</option>{% endfor %}
+          </select>
+        </div>
+        <div class="col-md-2"><button class="btn btn-primary btn-sm w-100">Filter</button></div>
+      </form>
+    </div>
+
+    <div class="row g-4">
+      {% for teacher in teachers %}
+      <div class="col-12 col-sm-6 col-lg-3">
+        <div class="card-modern p-4 h-100 d-flex flex-column text-center">
+          <img src="{{ teacher.avatar_url }}" alt="{{ teacher.user.get_full_name }}" width="80" height="80" class="rounded-circle object-fit-cover mx-auto mb-3 border shadow-sm">
+          <div class="mb-2 d-flex justify-content-center flex-wrap gap-1">
+            <span class="badge bg-primary-subtle text-primary">{{ teacher.specialization }}</span>
+            {% if teacher.is_demo %}<span class="badge bg-light text-secondary border">Demo Teacher</span>{% endif %}
+          </div>
+          <h6 class="fw-bold mb-1">{{ teacher.user.get_full_name|default:teacher.user.username }}</h6>
+          <div class="small text-muted mb-2">{{ teacher.qualification }} &bull; {{ teacher.experience_years }} yrs</div>
+          <div class="small mb-2">{% for c in teacher.assigned_classes.all %}<span class="badge bg-light text-dark border">{{ c.name }}</span> {% endfor %}</div>
+          <p class="small text-muted flex-grow-1">{{ teacher.bio|truncatechars:95 }}</p>
+          <a href="{% url 'core:teacher_public_profile' teacher.id %}" class="btn btn-outline-primary btn-sm w-100 mt-auto">View Profile</a>
+        </div>
+      </div>
+      {% empty %}
+      <div class="col-12 text-center text-muted py-5">No teachers match your search criteria.</div>
+      {% endfor %}
+    </div>
+  </div>
+</div>
+{% endblock %}

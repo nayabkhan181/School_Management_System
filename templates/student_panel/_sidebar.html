@@ -1,0 +1,41 @@
+<a class="nav-link {% if request.resolver_match.url_name == 'dashboard' %}active{% endif %}"
+   href="{% url 'students:dashboard' %}"
+   data-tooltip-title="Dashboard"
+   data-tooltip-desc="View your personal profile, attendance and announcements.">
+  <i class="fa-solid fa-gauge"></i><span class="sidebar-text">Dashboard</span>
+</a>
+
+<a class="nav-link {% if 'fbise' in request.path %}active{% endif %}"
+   href="{% url 'students:fbise_portal' %}"
+   data-tooltip-title="FBISE Study Portal"
+   data-tooltip-desc="Access syllabus, notes, past papers and assigned teachers.">
+  <i class="fa-solid fa-graduation-cap"></i><span class="sidebar-text">FBISE Study Portal</span>
+</a>
+
+<a class="nav-link {% if 'results' in request.path %}active{% endif %}"
+   href="{% url 'students:results' %}"
+   data-tooltip-title="Marks &amp; Results"
+   data-tooltip-desc="View published exam results and download marksheet PDFs.">
+  <i class="fa-solid fa-award"></i><span class="sidebar-text">Marks &amp; Results</span>
+</a>
+
+<a class="nav-link {% if 'attendance' in request.path %}active{% endif %}"
+   href="{% url 'students:attendance' %}"
+   data-tooltip-title="Attendance"
+   data-tooltip-desc="Track your daily attendance history and monthly percentage.">
+  <i class="fa-solid fa-calendar-check"></i><span class="sidebar-text">Attendance</span>
+</a>
+
+<a class="nav-link {% if 'academics' in request.path %}active{% endif %}"
+   href="{% url 'students:academics' %}"
+   data-tooltip-title="Timetable &amp; Homework"
+   data-tooltip-desc="Check your class timetable, assignments and homework.">
+  <i class="fa-solid fa-book"></i><span class="sidebar-text">Timetable &amp; Homework</span>
+</a>
+
+<a class="nav-link {% if 'fees' in request.path %}active{% endif %}"
+   href="{% url 'students:fees' %}"
+   data-tooltip-title="Fee Status"
+   data-tooltip-desc="View your fee invoices, paid amounts and due dates.">
+  <i class="fa-solid fa-receipt"></i><span class="sidebar-text">Fee Status</span>
+</a>

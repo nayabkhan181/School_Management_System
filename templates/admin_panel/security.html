@@ -1,0 +1,92 @@
+{% extends 'dashboard_base.html' %}
+{% block page_title %}Security Monitoring & Cloudflare Readiness{% endblock %}
+{% block sidebar_nav %}{% include 'admin_panel/_sidebar.html' %}{% endblock %}
+
+{% block content %}
+<div class="row g-4 mb-4">
+  <div class="col-lg-5">
+    <div class="card-modern p-4 h-100">
+      <h6 class="fw-bold mb-3"><i class="fa-solid fa-ban text-danger me-2"></i>Block IP Address</h6>
+      <form method="post" class="row g-2 mb-3">
+        {% csrf_token %}<input type="hidden" name="action" value="block_ip">
+        <div class="col-5"><input name="ip_address" class="form-control form-control-sm" placeholder="e.g. 203.0.113.5" required></div>
+        <div class="col-5"><input name="reason" class="form-control form-control-sm" placeholder="Reason" required></div>
+        <div class="col-2"><button class="btn btn-danger btn-sm w-100">Block</button></div>
+      </form>
+      <div class="list-group list-group-flush small">
+        {% for b in blocked_ips %}
+          <div class="list-group-item px-0 d-flex justify-content-between align-items-center">
+            <span><strong>{{ b.ip_address }}</strong> - {{ b.reason }}</span>
+            <form method="post">{% csrf_token %}<input type="hidden" name="action" value="unblock_ip"><input type="hidden" name="blocked_id" value="{{ b.id }}"><button class="btn btn-sm btn-outline-secondary">Unblock</button></form>
+          </div>
+        {% empty %}
+          <div class="text-muted">No blocked IPs.</div>
+        {% endfor %}
+      </div>
+    </div>
+  </div>
+
+  <div class="col-lg-7">
+    <div class="card-modern p-4 h-100">
+      <h6 class="fw-bold mb-3"><i class="fa-solid fa-desktop text-primary me-2"></i>Active User Sessions</h6>
+      <div class="table-responsive" style="max-height:220px; overflow-y:auto;">
+        <table class="table table-sm mb-0">
+          <thead><tr><th>User</th><th>IP</th><th>Last Activity</th><th>Action</th></tr></thead>
+          <tbody>
+            {% for sess in active_sessions %}
+              <tr>
+                <td>{{ sess.user.username }}</td>
+                <td>{{ sess.ip_address }}</td>
+                <td class="small">{{ sess.last_activity|timesince }} ago</td>
+                <td>
+                  <form method="post">{% csrf_token %}<input type="hidden" name="action" value="revoke_session"><input type="hidden" name="session_id" value="{{ sess.id }}"><button class="btn btn-sm btn-outline-danger">Revoke</button></form>
+                </td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="card-modern p-4 mb-4">
+  <h6 class="fw-bold mb-3">Security Event Logs (Logins, Lockouts, Rate Limits, Suspicious Probes)</h6>
+  <div class="table-responsive" style="max-height:320px; overflow-y:auto;">
+    <table class="table table-sm align-middle mb-0">
+      <thead><tr><th>Time</th><th>Severity</th><th>Event</th><th>User</th><th>IP / CF-Ray</th><th>Details</th><th></th></tr></thead>
+      <tbody>
+        {% for log in security_logs %}
+        <tr>
+          <td class="small">{{ log.created_at|date:"M d H:i:s" }}</td>
+          <td><span class="badge bg-{% if log.severity == 'CRITICAL' %}danger{% elif log.severity == 'WARNING' %}warning text-dark{% else %}info text-dark{% endif %}">{{ log.severity }}</span></td>
+          <td class="small fw-semibold">{{ log.get_event_type_display }}</td>
+          <td class="small">{{ log.username_attempted|default:"-" }}</td>
+          <td class="small">{{ log.ip_address }} {% if log.cf_ray %}<span class="text-muted">({{ log.cf_ray }})</span>{% endif %}</td>
+          <td class="small">{{ log.details }}</td>
+          <td>
+            {% if not log.is_resolved and log.severity != 'INFO' %}
+              <form method="post">{% csrf_token %}<input type="hidden" name="action" value="resolve_log"><input type="hidden" name="log_id" value="{{ log.id }}"><button class="btn btn-sm btn-outline-success">Resolve</button></form>
+            {% endif %}
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<div class="card-modern p-4">
+  <h6 class="fw-bold mb-3">Admin Audit Trail</h6>
+  <div class="table-responsive" style="max-height:240px; overflow-y:auto;">
+    <table class="table table-sm mb-0">
+      <thead><tr><th>Time</th><th>User</th><th>Action</th><th>Target</th><th>IP</th></tr></thead>
+      <tbody>
+        {% for a in audit_logs %}
+          <tr><td class="small">{{ a.created_at|date:"M d H:i" }}</td><td>{{ a.user.username|default:"System" }}</td><td>{{ a.action }}</td><td class="small">{{ a.target_model }} #{{ a.target_id }}</td><td class="small">{{ a.ip_address }}</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

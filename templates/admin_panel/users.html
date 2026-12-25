@@ -1,0 +1,38 @@
+{% extends 'dashboard_base.html' %}
+{% block page_title %}Users & Role Permissions{% endblock %}
+{% block sidebar_nav %}{% include 'admin_panel/_sidebar.html' %}{% endblock %}
+
+{% block content %}
+<div class="card-modern p-3">
+  <div class="table-responsive">
+    <table class="table table-sm table-hover align-middle mb-0">
+      <thead><tr><th>Username</th><th>Full Name</th><th>Role</th><th>Status</th><th>2FA</th><th>Actions</th></tr></thead>
+      <tbody>
+        {% for u in users %}
+        <tr>
+          <td class="fw-semibold">{{ u.username }}</td>
+          <td>{{ u.get_full_name }}</td>
+          <td><span class="badge bg-info-subtle text-dark">{{ u.role }}</span></td>
+          <td>
+            {% if u.is_locked %}<span class="badge bg-danger">Locked</span>
+            {% elif u.is_suspended %}<span class="badge bg-warning text-dark">Suspended</span>
+            {% elif u.is_active %}<span class="badge bg-success">Active</span>
+            {% else %}<span class="badge bg-secondary">Inactive</span>{% endif %}
+          </td>
+          <td>{% if u.two_factor_enabled %}<span class="badge bg-success">ON</span>{% else %}<span class="text-muted small">OFF</span>{% endif %}</td>
+          <td class="d-flex gap-1">
+            {% if u != user %}
+              <form method="post">{% csrf_token %}<input type="hidden" name="user_id" value="{{ u.id }}"><input type="hidden" name="action" value="toggle_active"><button class="btn btn-sm btn-outline-primary">Toggle Active</button></form>
+              <form method="post">{% csrf_token %}<input type="hidden" name="user_id" value="{{ u.id }}"><input type="hidden" name="action" value="toggle_suspend"><button class="btn btn-sm btn-outline-warning">Suspend/Unsuspend</button></form>
+            {% endif %}
+            {% if u.is_locked %}
+              <form method="post">{% csrf_token %}<input type="hidden" name="user_id" value="{{ u.id }}"><input type="hidden" name="action" value="unlock"><button class="btn btn-sm btn-success">Unlock</button></form>
+            {% endif %}
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

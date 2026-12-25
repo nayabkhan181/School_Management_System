@@ -1,0 +1,27 @@
+{% extends 'base.html' %}
+{% block title %}Activate Your Account{% endblock %}
+{% block body %}
+<div class="min-vh-100 d-flex align-items-center justify-content-center bg-light py-5">
+  <div class="card border-0 shadow-lg rounded-4 p-4 p-md-5" style="max-width:460px;width:100%;">
+    <div class="text-center mb-4">
+      <div class="icon-box bg-success-subtle text-success rounded-circle mx-auto mb-3">
+        <i class="fa-solid fa-user-check"></i>
+      </div>
+      <h4>Activate Your Account</h4>
+      <p class="text-muted small">Welcome <strong>{{ target_user.get_full_name|default:target_user.username }}</strong>! Set your password to activate your portal access.</p>
+    </div>
+    <form method="post">
+      {% csrf_token %}
+      <div class="mb-3">
+        <label class="form-label small fw-semibold">New Password (min 8 chars)</label>
+        <input type="password" name="password" class="form-control" minlength="8" required>
+      </div>
+      <div class="mb-4">
+        <label class="form-label small fw-semibold">Confirm Password</label>
+        <input type="password" name="confirm_password" class="form-control" minlength="8" required>
+      </div>
+      <button type="submit" class="btn btn-success w-100 py-2 fw-semibold">Activate Account</button>
+    </form>
+  </div>
+</div>
+{% endblock %}

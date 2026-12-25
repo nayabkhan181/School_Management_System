@@ -1,0 +1,72 @@
+{% extends 'dashboard_base.html' %}
+{% block page_title %}FBISE Study Resources &amp; Past Papers{% endblock %}
+{% block sidebar_nav %}{% include 'admin_panel/_sidebar.html' %}{% endblock %}
+
+{% block content %}
+<div class="row g-4">
+  <div class="col-lg-4">
+    <div class="card-modern p-4">
+      <h6 class="fw-bold mb-3">Upload Notes / Past Paper / Model Paper</h6>
+      <form method="post" enctype="multipart/form-data" class="row g-2">
+        {% csrf_token %}<input type="hidden" name="action" value="add">
+        <div class="col-12"><input name="title" class="form-control form-control-sm" placeholder="Resource Title *" required></div>
+        <div class="col-6">
+          <select name="resource_type" class="form-select form-select-sm">
+            {% for val, label in resource_types %}<option value="{{ val }}">{{ label }}</option>{% endfor %}
+          </select>
+        </div>
+        <div class="col-6"><input name="year" class="form-control form-control-sm" placeholder="Year (e.g. 2026)"></div>
+        <div class="col-6">
+          <select name="academic_class" class="form-select form-select-sm" required>
+            {% for c in classes %}<option value="{{ c.id }}">{{ c.name }}</option>{% endfor %}
+          </select>
+        </div>
+        <div class="col-6">
+          <select name="subject" class="form-select form-select-sm">
+            <option value="">-- Subject --</option>
+            {% for s in subjects %}<option value="{{ s.id }}">{{ s.name }} ({{ s.academic_class.name }})</option>{% endfor %}
+          </select>
+        </div>
+        <div class="col-12"><textarea name="description" rows="2" class="form-control form-control-sm" placeholder="Description"></textarea></div>
+        <div class="col-12"><label class="small text-muted">Upload File (PDF/DOC)</label><input type="file" name="file" class="form-control form-control-sm"></div>
+        <div class="col-12"><input type="url" name="external_url" class="form-control form-control-sm" placeholder="Or External URL (optional)"></div>
+        <div class="col-12 mt-2"><button class="btn btn-primary btn-sm w-100">Upload Resource</button></div>
+      </form>
+    </div>
+  </div>
+
+  <div class="col-lg-8">
+    <div class="card-modern p-4">
+      <div class="d-flex justify-content-between align-items-center mb-3">
+        <h6 class="fw-bold mb-0">All FBISE Resources ({{ resources.count }})</h6>
+        <form method="get" class="d-flex gap-2">
+          <select name="class_id" class="form-select form-select-sm" onchange="this.form.submit()">
+            <option value="">All Classes</option>
+            {% for c in classes %}<option value="{{ c.id }}" {% if class_id == c.id|stringformat:"s" %}selected{% endif %}>{{ c.name }}</option>{% endfor %}
+          </select>
+        </form>
+      </div>
+      <div class="table-responsive">
+        <table class="table table-sm align-middle mb-0">
+          <thead><tr><th>Title</th><th>Type</th><th>Class / Subject</th><th>Year</th><th></th></tr></thead>
+          <tbody>
+            {% for r in resources %}
+            <tr>
+              <td class="fw-semibold">{{ r.title }}</td>
+              <td><span class="badge bg-info-subtle text-dark">{{ r.get_resource_type_display }}</span></td>
+              <td class="small">{{ r.academic_class.name }}{% if r.subject %} &bull; {{ r.subject.name }}{% endif %}</td>
+              <td class="small">{{ r.year|default:"-" }}</td>
+              <td>
+                <form method="post">{% csrf_token %}<input type="hidden" name="action" value="delete"><input type="hidden" name="resource_id" value="{{ r.id }}"><button class="btn btn-sm btn-outline-danger"><i class="fa-solid fa-trash"></i></button></form>
+              </td>
+            </tr>
+            {% empty %}
+            <tr><td colspan="5" class="text-center text-muted py-4">No resources uploaded yet.</td></tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

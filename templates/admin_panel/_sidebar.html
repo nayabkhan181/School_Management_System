@@ -1,0 +1,132 @@
+<a class="nav-link {% if request.resolver_match.url_name == 'admin_dashboard' %}active{% endif %}"
+   href="{% url 'core:admin_dashboard' %}"
+   data-tooltip-title="Overview"
+   data-tooltip-desc="View school statistics, activities and overview.">
+  <i class="fa-solid fa-chart-pie"></i><span class="sidebar-text">Overview</span>
+</a>
+
+<a class="nav-link {% if 'requests' in request.path and 'teachers' not in request.path %}active{% endif %}"
+   href="{% url 'core:admin_requests' %}"
+   data-tooltip-title="Requests"
+   data-tooltip-desc="Review and manage pending student requests.">
+  <i class="fa-solid fa-inbox"></i><span class="sidebar-text">Requests</span>
+</a>
+
+<a class="nav-link {% if 'students' in request.path and 'logins' not in request.path %}active{% endif %}"
+   href="{% url 'core:admin_students' %}"
+   data-tooltip-title="Students"
+   data-tooltip-desc="View and manage registered student profiles and academic information.">
+  <i class="fa-solid fa-user-graduate"></i><span class="sidebar-text">Students</span>
+</a>
+
+<a class="nav-link {% if 'teachers' in request.path and 'logins' not in request.path and 'requests' not in request.path %}active{% endif %}"
+   href="{% url 'core:admin_teachers' %}"
+   data-tooltip-title="Teachers"
+   data-tooltip-desc="Manage teacher profiles, hiring and account status.">
+  <i class="fa-solid fa-chalkboard-user"></i><span class="sidebar-text">Teachers</span>
+</a>
+
+<a class="nav-link {% if 'admissions' in request.path %}active{% endif %}"
+   href="{% url 'core:admin_admissions' %}"
+   data-tooltip-title="Student Admissions"
+   data-tooltip-desc="Review and approve student admission applications.">
+  <i class="fa-solid fa-file-circle-check"></i><span class="sidebar-text">Student Admissions</span>
+</a>
+
+<a class="nav-link {% if request.resolver_match.url_name == 'admin_academics' %}active{% endif %}"
+   href="{% url 'core:admin_academics' %}"
+   data-tooltip-title="Classes &amp; Courses"
+   data-tooltip-desc="Manage Grade 1–12 classes, sections and FBISE courses.">
+  <i class="fa-solid fa-layer-group"></i><span class="sidebar-text">Classes &amp; Courses</span>
+</a>
+
+<a class="nav-link"
+   href="{% url 'core:admin_academics' %}#subjects-section"
+   data-tooltip-title="Subjects"
+   data-tooltip-desc="Add subjects and manage FBISE chapter syllabi.">
+  <i class="fa-solid fa-book"></i><span class="sidebar-text">Subjects</span>
+</a>
+
+<a class="nav-link"
+   href="{% url 'core:admin_academics' %}#teacher-assignments-section"
+   data-tooltip-title="Teacher Assignments"
+   data-tooltip-desc="Assign, change or remove teachers for each grade.">
+  <i class="fa-solid fa-people-arrows"></i><span class="sidebar-text">Teacher Assignments</span>
+</a>
+
+<a class="nav-link {% if 'timetable' in request.path %}active{% endif %}"
+   href="{% url 'core:admin_timetable' %}"
+   data-tooltip-title="Timetable"
+   data-tooltip-desc="Create and manage weekly class timetables.">
+  <i class="fa-solid fa-calendar-week"></i><span class="sidebar-text">Timetable</span>
+</a>
+
+<a class="nav-link {% if 'attendance' in request.path %}active{% endif %}"
+   href="{% url 'core:admin_attendance' %}"
+   data-tooltip-title="Attendance"
+   data-tooltip-desc="View daily and monthly attendance reports.">
+  <i class="fa-solid fa-clipboard-user"></i><span class="sidebar-text">Attendance</span>
+</a>
+
+<a class="nav-link {% if 'examinations' in request.path %}active{% endif %}"
+   href="{% url 'core:admin_examinations' %}"
+   data-tooltip-title="Examinations"
+   data-tooltip-desc="Create examinations and manage exam schedules.">
+  <i class="fa-solid fa-file-lines"></i><span class="sidebar-text">Examinations</span>
+</a>
+
+<a class="nav-link"
+   href="{% url 'core:admin_examinations' %}#results-section"
+   data-tooltip-title="Results"
+   data-tooltip-desc="Publish exam results and download student marksheets.">
+  <i class="fa-solid fa-award"></i><span class="sidebar-text">Results</span>
+</a>
+
+<a class="nav-link {% if 'resources' in request.path %}active{% endif %}"
+   href="{% url 'core:admin_resources' %}"
+   data-tooltip-title="FBISE Resources"
+   data-tooltip-desc="Upload and manage notes, syllabus and past papers.">
+  <i class="fa-solid fa-folder-open"></i><span class="sidebar-text">FBISE Resources</span>
+</a>
+
+<a class="nav-link {% if 'fees' in request.path %}active{% endif %}"
+   href="{% url 'core:admin_fees' %}"
+   data-tooltip-title="Fee Management"
+   data-tooltip-desc="Manage fee structures, payments and PDF receipts.">
+  <i class="fa-solid fa-money-bill-wave"></i><span class="sidebar-text">Fee Management</span>
+</a>
+
+<a class="nav-link {% if request.resolver_match.url_name == 'admin_teacher_logins' %}active{% endif %}"
+   href="{% url 'core:admin_teacher_logins' %}"
+   data-tooltip-title="Teacher Logins"
+   data-tooltip-desc="Manage teacher accounts and monitor login activity.">
+  <i class="fa-solid fa-key"></i><span class="sidebar-text">Teacher Logins</span>
+</a>
+
+<a class="nav-link {% if request.resolver_match.url_name == 'admin_student_logins' %}active{% endif %}"
+   href="{% url 'core:admin_student_logins' %}"
+   data-tooltip-title="Student Logins"
+   data-tooltip-desc="Manage student accounts and monitor login activity.">
+  <i class="fa-solid fa-id-badge"></i><span class="sidebar-text">Student Logins</span>
+</a>
+
+<a class="nav-link {% if 'security' in request.path %}active{% endif %}"
+   href="{% url 'core:admin_security' %}"
+   data-tooltip-title="Security Monitoring"
+   data-tooltip-desc="Monitor security alerts, IP blocks and active sessions.">
+  <i class="fa-solid fa-shield-halved"></i><span class="sidebar-text">Security Monitoring</span>
+</a>
+
+<a class="nav-link {% if 'website' in request.path %}active{% endif %}"
+   href="{% url 'core:admin_website_settings' %}"
+   data-tooltip-title="School Settings"
+   data-tooltip-desc="Configure school branding, website content and announcements.">
+  <i class="fa-solid fa-sliders"></i><span class="sidebar-text">School Settings</span>
+</a>
+
+<a class="nav-link {% if 'users' in request.path %}active{% endif %}"
+   href="{% url 'core:admin_users' %}"
+   data-tooltip-title="Users &amp; Roles"
+   data-tooltip-desc="Manage user accounts, roles and account status.">
+  <i class="fa-solid fa-users-gear"></i><span class="sidebar-text">Users &amp; Roles</span>
+</a>

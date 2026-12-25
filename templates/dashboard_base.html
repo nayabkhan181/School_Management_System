@@ -1,0 +1,146 @@
+{% extends 'base.html' %}
+{% block body %}
+<div id="dashboardWrapper" class="dashboard-wrapper">
+  <div id="sidebarBackdrop" class="sidebar-backdrop no-print"></div>
+  <button id="sidebarCollapseBtn" onclick="window.toggleDashboardSidebar()" class="sidebar-collapse-btn d-none d-md-inline-flex no-print" type="button" title="Minimize Sidebar" aria-label="Minimize Sidebar">
+    <i class="fa-solid fa-angles-left"></i>
+  </button>
+  <!-- Sidebar -->
+  <aside id="dashboardSidebar" class="dashboard-sidebar no-print">
+    <div class="sidebar-header">
+      <div class="d-flex align-items-center gap-2 overflow-hidden">
+        {% if school and school.logo %}
+          <img src="{{ school.logo.url }}" alt="Logo" width="36" height="36" class="rounded object-fit-cover flex-shrink-0">
+        {% else %}
+          <div class="bg-info bg-opacity-25 text-info rounded-3 d-flex align-items-center justify-content-center flex-shrink-0" style="width:36px;height:36px;">
+            <i class="fa-solid fa-graduation-cap"></i>
+          </div>
+        {% endif %}
+        <div class="overflow-hidden sidebar-brand-text">
+          <div class="text-white fw-bold text-truncate" style="font-size:0.92rem;">{{ school.school_name|default:"Oakridge Academy" }}</div>
+          <div class="text-info small" style="font-size:0.75rem;">{{ user.get_role_display }} Portal</div>
+        </div>
+      </div>
+    </div>
+
+    <nav class="nav flex-column sidebar-nav-scroll">
+      {% block sidebar_nav %}{% endblock %}
+    </nav>
+
+    <div class="p-3 border-top border-secondary border-opacity-25 sidebar-footer-actions">
+      <a href="{% url 'core:home' %}" class="btn btn-outline-light btn-sm w-100 mb-2 d-flex align-items-center justify-content-center gap-2"
+         data-tooltip-title="Public Website"
+         data-tooltip-desc="Open the Oakridge International Academy public website.">
+        <i class="fa-solid fa-globe"></i> <span class="sidebar-footer-label">Public Website</span>
+      </a>
+      <form method="post" action="{% url 'accounts:logout' %}">
+        {% csrf_token %}
+        <button type="submit" class="btn btn-danger btn-sm w-100 d-flex align-items-center justify-content-center gap-2"
+                data-tooltip-title="Logout"
+                data-tooltip-desc="Sign out securely from your dashboard session.">
+          <i class="fa-solid fa-right-from-bracket"></i> <span class="sidebar-footer-label">Logout</span>
+        </button>
+      </form>
+    </div>
+  </aside>
+
+  <!-- Main Content -->
+  <div class="dashboard-main">
+    <header class="dashboard-topbar d-flex align-items-center justify-content-between no-print">
+      <div class="d-flex align-items-center gap-3">
+        <button id="sidebarToggle" class="btn btn-light border d-md-none" type="button" aria-label="Open Mobile Menu">
+          <i class="fa-solid fa-bars"></i>
+        </button>
+        <h5 class="mb-0 fw-bold">{% block page_title %}Dashboard{% endblock %}</h5>
+      </div>
+
+      <div class="d-flex align-items-center gap-3">
+        <!-- Notification Center Dropdown -->
+        <div class="dropdown">
+          <button class="btn btn-light border position-relative" data-bs-toggle="dropdown" aria-expanded="false">
+            <i class="fa-regular fa-bell"></i>
+            {% if unread_notifications_count > 0 %}
+              <span class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger">
+                {{ unread_notifications_count }}
+              </span>
+            {% endif %}
+          </button>
+          <div class="dropdown-menu dropdown-menu-end shadow-lg p-0" style="width: 320px;">
+            <div class="p-2 px-3 border-bottom d-flex justify-content-between align-items-center">
+              <span class="fw-bold small">Notifications</span>
+              <a href="{% url 'notifications:center' %}" class="small text-decoration-none">View All</a>
+            </div>
+            <div class="list-group list-group-flush" style="max-height: 280px; overflow-y:auto;">
+              {% for n in recent_notifications %}
+                <a href="{% if n.link_url %}{{ n.link_url }}{% else %}{% url 'notifications:center' %}{% endif %}" class="list-group-item list-group-item-action {% if not n.is_read %}bg-light{% endif %}">
+                  <div class="d-flex justify-content-between">
+                    <strong class="small">{{ n.title|truncatechars:35 }}</strong>
+                    <span class="badge bg-secondary-subtle text-secondary">{{ n.category }}</span>
+                  </div>
+                  <div class="text-muted small">{{ n.message|truncatechars:65 }}</div>
+                </a>
+              {% empty %}
+                <div class="p-3 text-center text-muted small">No notifications yet.</div>
+              {% endfor %}
+            </div>
+          </div>
+        </div>
+
+        <div class="dropdown">
+          <button class="btn btn-light border d-flex align-items-center gap-2" data-bs-toggle="dropdown">
+            <i class="fa-solid fa-circle-user text-primary"></i>
+            <span class="d-none d-sm-inline small fw-semibold">{{ user.get_full_name|default:user.username }}</span>
+          </button>
+          <ul class="dropdown-menu dropdown-menu-end">
+            <li><a class="dropdown-item" href="{% url 'accounts:profile' %}"><i class="fa-solid fa-user me-2"></i>My Profile</a></li>
+            {% if user.is_admin_role %}
+              <li><a class="dropdown-item" href="{% url 'accounts:setup_2fa' %}"><i class="fa-solid fa-shield-halved me-2"></i>2FA Security</a></li>
+            {% endif %}
+            <li><hr class="dropdown-divider"></li>
+            <li>
+              <form method="post" action="{% url 'accounts:logout' %}">
+                {% csrf_token %}
+                <button type="submit" class="dropdown-item text-danger"><i class="fa-solid fa-right-from-bracket me-2"></i>Logout</button>
+              </form>
+            </li>
+          </ul>
+        </div>
+      </div>
+    </header>
+
+    <main class="p-3 p-md-4 flex-grow-1">
+      {% block content %}{% endblock %}
+    </main>
+  </div>
+</div>
+<script>
+  (function () {
+    var STORAGE_KEY = 'oakridge_sidebar_hidden_v5';
+    function applySidebarState(collapsed) {
+      var wrapper = document.getElementById('dashboardWrapper');
+      var sidebar = document.getElementById('dashboardSidebar');
+      var btn = document.getElementById('sidebarCollapseBtn');
+      if (!wrapper || !sidebar) return;
+      wrapper.classList.toggle('sidebar-collapsed', collapsed);
+      sidebar.classList.toggle('collapsed', collapsed);
+      if (btn) {
+        btn.setAttribute('title', collapsed ? 'Maximize Sidebar' : 'Minimize Sidebar');
+        btn.setAttribute('aria-label', collapsed ? 'Maximize Sidebar' : 'Minimize Sidebar');
+      }
+      try { localStorage.setItem(STORAGE_KEY, collapsed ? 'true' : 'false'); } catch (e) {}
+    }
+    window.toggleDashboardSidebar = function () {
+      var sidebar = document.getElementById('dashboardSidebar');
+      if (!sidebar) return;
+      applySidebarState(!sidebar.classList.contains('collapsed'));
+    };
+    if (window.innerWidth >= 768) {
+      try {
+        if (localStorage.getItem(STORAGE_KEY) === 'true') {
+          applySidebarState(true);
+        }
+      } catch (e) {}
+    }
+  })();
+</script>
+{% endblock %}

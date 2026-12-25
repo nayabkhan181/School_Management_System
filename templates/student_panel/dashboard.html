@@ -1,0 +1,189 @@
+{% extends 'dashboard_base.html' %}
+{% block page_title %}Student Dashboard{% endblock %}
+{% block sidebar_nav %}{% include 'student_panel/_sidebar.html' %}{% endblock %}
+
+{% block content %}
+<!-- Welcome Banner -->
+<div class="rounded-4 p-4 mb-4 text-white d-flex flex-wrap justify-content-between align-items-center gap-3 shadow-sm"
+     style="background: linear-gradient(120deg, #0b1f3a 0%, #1d4ed8 65%, #0ea5e9 100%);">
+  <div>
+    <span class="badge bg-white bg-opacity-25 text-white mb-2">FBISE Student Portal &bull; {{ student.admission_number }}</span>
+    <h4 class="mb-1 fw-bold">Welcome back, {{ student.user.get_full_name|default:student.user.username }}</h4>
+    <p class="mb-0 small opacity-75">
+      {{ student.academic_class.name|default:"Unassigned Class" }}{% if student.section %} ({{ student.section.name }}){% endif %} &mdash; Track your attendance, results, homework, and FBISE resources.
+    </p>
+  </div>
+  <div class="d-flex flex-wrap gap-2">
+    <a href="{% url 'students:fbise_portal' %}" class="btn btn-light btn-sm fw-semibold text-primary">
+      <i class="fa-solid fa-graduation-cap me-1"></i> FBISE Study Portal
+    </a>
+    <a href="{% url 'students:results' %}" class="btn btn-outline-light btn-sm fw-semibold">
+      <i class="fa-solid fa-award me-1"></i> My Results
+    </a>
+  </div>
+</div>
+
+<!-- KPI Summary Cards -->
+<div class="row g-3 mb-4">
+  <div class="col-12 col-sm-6 col-xl-3">
+    <div class="stat-card h-100 d-flex flex-column justify-content-between">
+      <div class="d-flex justify-content-between align-items-start mb-2">
+        <div>
+          <div class="small text-muted fw-semibold">Admission Number</div>
+          <div class="fs-4 fw-bold text-dark mt-1">{{ student.admission_number }}</div>
+        </div>
+        <div class="kpi-icon bg-primary-subtle text-primary"><i class="fa-solid fa-id-card"></i></div>
+      </div>
+      <span class="small text-muted">Admitted {{ student.admission_date|date:"M d, Y" }}</span>
+    </div>
+  </div>
+
+  <div class="col-12 col-sm-6 col-xl-3">
+    <div class="stat-card h-100 d-flex flex-column justify-content-between">
+      <div class="d-flex justify-content-between align-items-start mb-2">
+        <div>
+          <div class="small text-muted fw-semibold">Class &amp; Section</div>
+          <div class="fs-4 fw-bold text-dark mt-1">{{ student.academic_class.name|default:"-" }}</div>
+        </div>
+        <div class="kpi-icon bg-info-subtle text-info"><i class="fa-solid fa-layer-group"></i></div>
+      </div>
+      <span class="small text-muted">{% if student.section %}{{ student.section.name }}{% else %}Section Unassigned{% endif %}</span>
+    </div>
+  </div>
+
+  <div class="col-12 col-sm-6 col-xl-3">
+    <div class="stat-card h-100 d-flex flex-column justify-content-between">
+      <div class="d-flex justify-content-between align-items-start mb-2">
+        <div>
+          <div class="small text-muted fw-semibold">Monthly Attendance</div>
+          <div class="fs-4 fw-bold text-success mt-1">{{ att_pct }}%</div>
+        </div>
+        <div class="kpi-icon bg-success-subtle text-success"><i class="fa-solid fa-calendar-check"></i></div>
+      </div>
+      <div class="progress" style="height: 6px;">
+        <div class="progress-bar bg-success" style="width: {{ att_pct }}%;"></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-12 col-sm-6 col-xl-3">
+    <div class="stat-card h-100 d-flex flex-column justify-content-between">
+      <div class="d-flex justify-content-between align-items-start mb-2">
+        <div>
+          <div class="small text-muted fw-semibold">Unpaid Fees</div>
+          <div class="fs-4 fw-bold text-{% if unpaid_fees > 0 %}danger{% else %}success{% endif %} mt-1">{{ unpaid_fees }}</div>
+        </div>
+        <div class="kpi-icon bg-{% if unpaid_fees > 0 %}danger-subtle text-danger{% else %}success-subtle text-success{% endif %}"><i class="fa-solid fa-receipt"></i></div>
+      </div>
+      <a href="{% url 'students:fees' %}" class="small fw-semibold text-decoration-none">View Fee Status &rarr;</a>
+    </div>
+  </div>
+</div>
+
+<!-- Quick Access & Profile -->
+<div class="row g-4 mb-4">
+  <div class="col-lg-5">
+    <div class="card-modern p-4 h-100">
+      <div class="d-flex justify-content-between align-items-center mb-3">
+        <h6 class="fw-bold mb-0"><i class="fa-solid fa-user-graduate text-primary me-2"></i>My Profile &amp; Admission Details</h6>
+        <a href="{% url 'accounts:profile' %}" class="small text-decoration-none fw-semibold">Edit &rarr;</a>
+      </div>
+      <div class="list-group list-group-flush small">
+        <div class="list-group-item px-0 d-flex justify-content-between"><span class="text-muted">Full Name</span><strong>{{ student.user.get_full_name|default:student.user.username }}</strong></div>
+        <div class="list-group-item px-0 d-flex justify-content-between"><span class="text-muted">Father's Name</span><strong>{{ student.father_name }}</strong></div>
+        <div class="list-group-item px-0 d-flex justify-content-between"><span class="text-muted">Date of Birth</span><strong>{{ student.date_of_birth|date:"M d, Y" }}</strong></div>
+        <div class="list-group-item px-0 d-flex justify-content-between"><span class="text-muted">Guardian Phone</span><strong>{{ student.guardian_phone }}</strong></div>
+        <div class="list-group-item px-0 d-flex justify-content-between"><span class="text-muted">Address</span><strong class="text-end ms-3">{{ student.address }}</strong></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-lg-7">
+    <div class="card-modern p-4 h-100">
+      <h6 class="fw-bold mb-3"><i class="fa-solid fa-bolt text-info me-2"></i>Quick Actions</h6>
+      <div class="row g-2 mb-3">
+        <div class="col-6 col-md-4">
+          <a href="{% url 'students:fbise_portal' %}" class="btn btn-light border w-100 py-3 text-start h-100">
+            <i class="fa-solid fa-graduation-cap text-primary d-block mb-1 fs-5"></i>
+            <div class="small fw-semibold">FBISE Portal</div>
+            <div class="text-muted" style="font-size:0.75rem;">Syllabus &amp; past papers</div>
+          </a>
+        </div>
+        <div class="col-6 col-md-4">
+          <a href="{% url 'students:results' %}" class="btn btn-light border w-100 py-3 text-start h-100">
+            <i class="fa-solid fa-award text-warning d-block mb-1 fs-5"></i>
+            <div class="small fw-semibold">Marks &amp; Results</div>
+            <div class="text-muted" style="font-size:0.75rem;">Download marksheets</div>
+          </a>
+        </div>
+        <div class="col-6 col-md-4">
+          <a href="{% url 'students:academics' %}" class="btn btn-light border w-100 py-3 text-start h-100">
+            <i class="fa-solid fa-book text-success d-block mb-1 fs-5"></i>
+            <div class="small fw-semibold">Homework ({{ homework_count }})</div>
+            <div class="text-muted" style="font-size:0.75rem;">Timetable &amp; tasks</div>
+          </a>
+        </div>
+      </div>
+
+      <h6 class="fw-bold mb-2 small text-uppercase text-muted">Recent Published Marks</h6>
+      <div class="table-responsive">
+        <table class="table table-sm align-middle mb-0">
+          <thead class="table-light"><tr><th>Subject</th><th>Exam</th><th>Marks</th><th>Grade</th></tr></thead>
+          <tbody>
+            {% for m in recent_marks %}
+              <tr>
+                <td class="fw-semibold">{{ m.subject.name }}</td>
+                <td class="small text-muted">{{ m.examination.name }}</td>
+                <td>{{ m.obtained_marks }} / {{ m.max_marks }}</td>
+                <td><span class="badge bg-primary">{{ m.grade }}</span></td>
+              </tr>
+            {% empty %}
+              <tr><td colspan="4" class="text-muted small text-center py-3">No published exam results yet.</td></tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Announcements & Recent Homework -->
+<div class="row g-4">
+  <div class="col-lg-6">
+    <div class="card-modern p-4 h-100">
+      <h6 class="fw-bold mb-3"><i class="fa-solid fa-bullhorn text-primary me-2"></i>School &amp; Teacher Announcements</h6>
+      {% for a in announcements %}
+        <div class="border-bottom pb-2 mb-2">
+          <div class="d-flex justify-content-between align-items-center">
+            <span class="fw-semibold small">{{ a.title }}</span>
+            <small class="text-muted">{{ a.created_at|date:"M d" }}</small>
+          </div>
+          <div class="text-muted small mt-1">{{ a.content }}</div>
+        </div>
+      {% empty %}
+        <div class="text-muted small py-3 text-center">No announcements at this time.</div>
+      {% endfor %}
+    </div>
+  </div>
+
+  <div class="col-lg-6">
+    <div class="card-modern p-4 h-100">
+      <div class="d-flex justify-content-between align-items-center mb-3">
+        <h6 class="fw-bold mb-0"><i class="fa-solid fa-book-open text-success me-2"></i>Recent Homework</h6>
+        <a href="{% url 'students:academics' %}" class="small text-decoration-none fw-semibold">View All &rarr;</a>
+      </div>
+      {% for hw in recent_homeworks %}
+        <div class="border-bottom pb-2 mb-2">
+          <div class="d-flex justify-content-between align-items-center">
+            <span class="fw-semibold small">{{ hw.title }}</span>
+            <span class="badge bg-light text-dark border">{{ hw.subject.name }}</span>
+          </div>
+          <div class="text-muted small mt-1">Due: {{ hw.due_date|date:"M d, Y" }}</div>
+        </div>
+      {% empty %}
+        <div class="text-muted small py-3 text-center">No homework assigned yet.</div>
+      {% endfor %}
+    </div>
+  </div>
+</div>
+{% endblock %}

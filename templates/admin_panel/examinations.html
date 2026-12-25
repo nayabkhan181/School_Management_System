@@ -1,0 +1,71 @@
+{% extends 'dashboard_base.html' %}
+{% block page_title %}Examination Management{% endblock %}
+{% block sidebar_nav %}{% include 'admin_panel/_sidebar.html' %}{% endblock %}
+
+{% block content %}
+<div class="row g-4">
+  <div class="col-lg-5">
+    <div class="card-modern p-4 mb-4">
+      <h6 class="fw-bold mb-3">Create Examination</h6>
+      <form method="post" class="row g-2">
+        {% csrf_token %}<input type="hidden" name="action" value="create">
+        <div class="col-12"><input name="name" class="form-control form-control-sm" placeholder="Exam Title (e.g., Mid-Term 2026)" required></div>
+        <div class="col-12">
+          <select name="academic_class" class="form-select form-select-sm" required>
+            {% for c in classes %}<option value="{{ c.id }}">{{ c.name }}</option>{% endfor %}
+          </select>
+        </div>
+        <div class="col-6"><label class="small text-muted">Start Date</label><input type="date" name="start_date" class="form-control form-control-sm" required></div>
+        <div class="col-6"><label class="small text-muted">End Date</label><input type="date" name="end_date" class="form-control form-control-sm" required></div>
+        <div class="col-12 mt-2"><button class="btn btn-primary btn-sm w-100">Create Exam</button></div>
+      </form>
+    </div>
+
+    <div class="card-modern p-4">
+      <h6 class="fw-bold mb-3">All Examinations</h6>
+      <div class="list-group list-group-flush">
+        {% for ex in exams %}
+          <div class="list-group-item px-0 d-flex justify-content-between align-items-center">
+            <div>
+              <a href="?exam={{ ex.id }}" class="fw-semibold text-decoration-none">{{ ex.name }}</a>
+              <div class="small text-muted">{{ ex.academic_class.name }} • {{ ex.start_date }}</div>
+            </div>
+            <form method="post">
+              {% csrf_token %}<input type="hidden" name="action" value="toggle_publish"><input type="hidden" name="exam_id" value="{{ ex.id }}">
+              <button class="btn btn-sm btn-{% if ex.is_published %}success{% else %}outline-secondary{% endif %}">
+                {% if ex.is_published %}Published{% else %}Publish{% endif %}
+              </button>
+            </form>
+          </div>
+        {% empty %}
+          <div class="text-muted small">No examinations created yet.</div>
+        {% endfor %}
+      </div>
+    </div>
+  </div>
+
+  <div class="col-lg-7" id="results-section">
+    <div class="card-modern p-4">
+      <h6 class="fw-bold mb-3">Subject-Wise Marks {% if selected_exam %}- {{ selected_exam.name }}{% endif %}</h6>
+      <div class="table-responsive">
+        <table class="table table-sm align-middle">
+          <thead><tr><th>Student</th><th>Subject</th><th>Marks</th><th>Grade</th><th>Marksheet</th></tr></thead>
+          <tbody>
+            {% for m in marks_list %}
+              <tr>
+                <td>{{ m.student.user.get_full_name|default:m.student.admission_number }}</td>
+                <td>{{ m.subject.name }}</td>
+                <td>{{ m.obtained_marks }} / {{ m.max_marks }}</td>
+                <td><span class="badge bg-primary">{{ m.grade }}</span></td>
+                <td><a href="{% url 'core:admin_marksheet_pdf' selected_exam.id m.student.id %}" target="_blank" class="btn btn-sm btn-outline-danger"><i class="fa-solid fa-file-pdf"></i> PDF</a></td>
+              </tr>
+            {% empty %}
+              <tr><td colspan="5" class="text-muted text-center py-4">Select an examination on the left to view marks.</td></tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

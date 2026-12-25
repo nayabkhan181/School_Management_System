@@ -1,0 +1,37 @@
+{% extends 'dashboard_base.html' %}
+{% block page_title %}Timetable, Assignments & Homework{% endblock %}
+{% block sidebar_nav %}{% include 'student_panel/_sidebar.html' %}{% endblock %}
+{% block content %}
+<div class="card-modern p-4 mb-4">
+  <h6 class="fw-bold mb-3">Class Timetable</h6>
+  <table class="table table-sm mb-0">
+    <thead><tr><th>Day</th><th>Time</th><th>Subject</th><th>Teacher</th><th>Room</th></tr></thead>
+    <tbody>
+      {% for t in timetable %}
+        <tr><td class="fw-semibold">{{ t.get_day_of_week_display }}</td><td>{{ t.start_time|time:"H:i" }} - {{ t.end_time|time:"H:i" }}</td><td>{{ t.subject.name }}</td><td>{{ t.teacher.user.get_full_name|default:"-" }}</td><td>{{ t.room_number|default:"-" }}</td></tr>
+      {% empty %}
+        <tr><td colspan="5" class="text-muted text-center py-3">No timetable published for your class.</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+
+<div class="row g-4">
+  <div class="col-lg-6">
+    <div class="card-modern p-4">
+      <h6 class="fw-bold mb-3">Assignments</h6>
+      {% for a in assignments %}
+        <div class="border-bottom pb-2 mb-2"><strong>{{ a.title }}</strong> ({{ a.subject.name }})<div class="small text-muted">Due: {{ a.due_date }} | Max Marks: {{ a.max_marks }}</div><p class="small mb-0">{{ a.description }}</p></div>
+      {% empty %}<div class="text-muted small">No assignments.</div>{% endfor %}
+    </div>
+  </div>
+  <div class="col-lg-6">
+    <div class="card-modern p-4">
+      <h6 class="fw-bold mb-3">Homework</h6>
+      {% for h in homeworks %}
+        <div class="border-bottom pb-2 mb-2"><strong>{{ h.title }}</strong> ({{ h.subject.name }})<div class="small text-muted">Due: {{ h.due_date }}</div><p class="small mb-0">{{ h.description }}</p></div>
+      {% empty %}<div class="text-muted small">No homework.</div>{% endfor %}
+    </div>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,99 @@
+{% extends 'dashboard_base.html' %}
+{% block page_title %}Student Profile: {{ student.user.get_full_name|default:student.user.username }}{% endblock %}
+{% block sidebar_nav %}{% include 'admin_panel/_sidebar.html' %}{% endblock %}
+
+{% block content %}
+<div class="row g-4">
+  <div class="col-lg-4">
+    <div class="card-modern p-4 mb-4">
+      <div class="d-flex justify-content-between align-items-start mb-2">
+        <div>
+          <h5 class="mb-0">{{ student.user.get_full_name|default:student.user.username }}</h5>
+          <div class="text-muted small">{{ student.admission_number }} &bull; @{{ student.user.username }}</div>
+        </div>
+        {% if student.user.is_active %}<span class="badge bg-success">Active</span>{% else %}<span class="badge bg-secondary">Inactive</span>{% endif %}
+      </div>
+      <hr>
+      <p class="small mb-1"><strong>Class:</strong> {{ student.academic_class|default:"-" }} ({{ student.section.name|default:"-" }})</p>
+      <p class="small mb-1"><strong>Email:</strong> {{ student.user.email|default:"-" }}</p>
+      <p class="small mb-1"><strong>Father Name:</strong> {{ student.father_name }}</p>
+      <p class="small mb-1"><strong>DOB:</strong> {{ student.date_of_birth }}</p>
+      <p class="small mb-1"><strong>Phone:</strong> {{ student.guardian_phone }}</p>
+      <p class="small mb-1"><strong>Address:</strong> {{ student.address }}</p>
+      <p class="small mb-3"><strong>Last Login:</strong> {% if student.user.last_login %}{{ student.user.last_login|date:"M d, Y H:i" }}{% else %}Never{% endif %}</p>
+      <form method="post">
+        {% csrf_token %}<input type="hidden" name="action" value="toggle_active">
+        <button class="btn btn-sm btn-outline-{% if student.user.is_active %}warning{% else %}success{% endif %} w-100">
+          {% if student.user.is_active %}Deactivate Account{% else %}Activate Account{% endif %}
+        </button>
+      </form>
+    </div>
+
+    <div class="card-modern p-4">
+      <h6 class="fw-bold mb-3">Assign Class &amp; Section</h6>
+      <form method="post" class="row g-2">
+        {% csrf_token %}<input type="hidden" name="action" value="assign_class">
+        <div class="col-12">
+          <select name="academic_class" class="form-select form-select-sm">
+            <option value="">-- Class --</option>
+            {% for c in classes %}<option value="{{ c.id }}" {% if student.academic_class_id == c.id %}selected{% endif %}>{{ c.name }}</option>{% endfor %}
+          </select>
+        </div>
+        <div class="col-12">
+          <select name="section" class="form-select form-select-sm">
+            <option value="">-- Section --</option>
+            {% for sec in sections %}<option value="{{ sec.id }}" {% if student.section_id == sec.id %}selected{% endif %}>{{ sec }}</option>{% endfor %}
+          </select>
+        </div>
+        <div class="col-12"><button class="btn btn-primary btn-sm w-100">Update Assignment</button></div>
+      </form>
+    </div>
+  </div>
+
+  <div class="col-lg-8">
+    <div class="card-modern p-4 mb-4">
+      <h6 class="fw-bold mb-3">Academic Marks</h6>
+      <table class="table table-sm mb-0">
+        <thead><tr><th>Exam</th><th>Subject</th><th>Marks</th><th>Grade</th></tr></thead>
+        <tbody>
+          {% for m in marks %}
+            <tr><td>{{ m.examination.name }}</td><td>{{ m.subject.name }}</td><td>{{ m.obtained_marks }} / {{ m.max_marks }}</td><td><span class="badge bg-primary">{{ m.grade }}</span></td></tr>
+          {% empty %}
+            <tr><td colspan="4" class="text-muted">No marks recorded yet.</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+
+    <div class="card-modern p-4 mb-4">
+      <h6 class="fw-bold mb-3">Recent Attendance</h6>
+      <div class="d-flex flex-wrap gap-2">
+        {% for a in attendance %}
+          <span class="badge bg-{% if a.status == 'PRESENT' %}success{% elif a.status == 'ABSENT' %}danger{% else %}warning text-dark{% endif %}">{{ a.date|date:"M d" }}: {{ a.status }}</span>
+        {% empty %}
+          <span class="text-muted small">No attendance records.</span>
+        {% endfor %}
+      </div>
+    </div>
+
+    <div class="card-modern p-4">
+      <h6 class="fw-bold mb-3">Login Activity</h6>
+      <table class="table table-sm mb-0">
+        <thead><tr><th>Time</th><th>Event</th><th>IP</th><th>Details</th></tr></thead>
+        <tbody>
+          {% for log in login_logs %}
+            <tr>
+              <td class="small">{{ log.created_at|date:"M d, Y H:i" }}</td>
+              <td><span class="badge bg-{% if log.event_type == 'LOGIN_SUCCESS' %}success{% else %}warning text-dark{% endif %}">{{ log.get_event_type_display }}</span></td>
+              <td class="small">{{ log.ip_address }}</td>
+              <td class="small text-muted">{{ log.details }}</td>
+            </tr>
+          {% empty %}
+            <tr><td colspan="4" class="text-muted text-center py-3">No login activity recorded yet.</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+{% endblock %}

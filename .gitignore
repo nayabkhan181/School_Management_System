@@ -1,0 +1,35 @@
+# Python
+venv/
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+
+# Django
+*.log
+db.sqlite3
+db.sqlite3-journal
+/staticfiles/
+/media/
+
+# Environment & Secrets
+.env
+api_key.txt
+*.json
+!package.json
+firebase-service-account.json
+*service-account*.json
+
+# IDE / OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+
+.env
+api_key.txt
+secrets/
+
+api_key.txt
+.env
+secrets/

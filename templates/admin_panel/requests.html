@@ -1,0 +1,109 @@
+{% extends 'dashboard_base.html' %}
+{% block page_title %}Requests Management{% endblock %}
+{% block sidebar_nav %}{% include 'admin_panel/_sidebar.html' %}{% endblock %}
+
+{% block content %}
+<div class="card-modern p-3 mb-3">
+  <form method="get" class="row g-2 align-items-center">
+    <input type="hidden" name="tab" value="{{ active_tab }}">
+    <div class="col-md-5"><input type="text" name="q" value="{{ q }}" class="form-control form-control-sm" placeholder="Search applicant name or email..."></div>
+    <div class="col-md-3">
+      <select name="status" class="form-select form-select-sm">
+        <option value="">All Statuses</option>
+        <option value="PENDING" {% if status_filter == 'PENDING' %}selected{% endif %}>Pending</option>
+        <option value="APPROVED" {% if status_filter == 'APPROVED' %}selected{% endif %}>Approved</option>
+        <option value="REJECTED" {% if status_filter == 'REJECTED' %}selected{% endif %}>Rejected</option>
+      </select>
+    </div>
+    <div class="col-md-2"><button class="btn btn-outline-primary btn-sm w-100">Filter</button></div>
+    <div class="col-md-2"><a href="{% url 'core:admin_requests' %}?tab={{ active_tab }}" class="btn btn-outline-secondary btn-sm w-100">Reset</a></div>
+  </form>
+</div>
+
+<ul class="nav nav-tabs mb-3" role="tablist">
+  <li class="nav-item">
+    <a class="nav-link {% if active_tab != 'teachers' %}active fw-semibold{% endif %}" href="?tab=students&q={{ q }}&status={{ status_filter }}">
+      <i class="fa-solid fa-user-graduate me-1"></i> Student Admission Requests
+      <span class="badge bg-warning text-dark ms-1">{{ pending_students_count }}</span>
+    </a>
+  </li>
+  <li class="nav-item">
+    <a class="nav-link {% if active_tab == 'teachers' %}active fw-semibold{% endif %}" href="?tab=teachers&q={{ q }}&status={{ status_filter }}">
+      <i class="fa-solid fa-chalkboard-user me-1"></i> Teacher Registration Requests
+      <span class="badge bg-danger ms-1">{{ pending_teachers_count }}</span>
+    </a>
+  </li>
+</ul>
+
+<div class="card-modern p-3">
+  {% if active_tab != 'teachers' %}
+    <div class="table-responsive">
+      <table class="table table-hover align-middle mb-0">
+        <thead class="table-light">
+          <tr><th>Applicant</th><th>Father Name</th><th>Requested Class</th><th>Submitted</th><th>Status</th><th>Action</th></tr>
+        </thead>
+        <tbody>
+          {% for app in student_reqs %}
+          <tr>
+            <td><strong>{{ app.full_name }}</strong><div class="small text-muted">{{ app.email }} &bull; {{ app.guardian_phone }}</div></td>
+            <td>{{ app.father_name }}</td>
+            <td>{{ app.requested_class|default:"-" }}</td>
+            <td class="small text-muted">{{ app.created_at|date:"M d, Y H:i" }}</td>
+            <td><span class="badge bg-{% if app.status == 'APPROVED' %}success{% elif app.status == 'REJECTED' %}danger{% else %}warning text-dark{% endif %}">{{ app.get_status_display }}</span></td>
+            <td>
+              {% if app.status == 'PENDING' %}
+                <form method="post" class="d-flex gap-1">
+                  {% csrf_token %}
+                  <input type="hidden" name="req_type" value="student">
+                  <input type="hidden" name="req_id" value="{{ app.id }}">
+                  <button name="decision" value="approve" class="btn btn-sm btn-success">Approve</button>
+                  <button name="decision" value="reject" class="btn btn-sm btn-outline-danger">Reject</button>
+                </form>
+              {% else %}
+                <small class="text-muted">Reviewed {{ app.reviewed_at|date:"M d, Y" }}</small>
+              {% endif %}
+            </td>
+          </tr>
+          {% empty %}
+          <tr><td colspan="6" class="text-center text-muted py-4">No student admission requests found.</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  {% else %}
+    <div class="table-responsive">
+      <table class="table table-hover align-middle mb-0">
+        <thead class="table-light">
+          <tr><th>Applicant</th><th>Qualification</th><th>Specialization</th><th>Submitted</th><th>Status</th><th>Action</th></tr>
+        </thead>
+        <tbody>
+          {% for req in teacher_reqs %}
+          <tr>
+            <td><strong>{{ req.full_name }}</strong><div class="small text-muted">{{ req.email }} &bull; {{ req.phone }}</div></td>
+            <td>{{ req.qualification }} ({{ req.experience_years }} yrs)</td>
+            <td>{{ req.specialization }}</td>
+            <td class="small text-muted">{{ req.created_at|date:"M d, Y H:i" }}</td>
+            <td><span class="badge bg-{% if req.status == 'APPROVED' %}success{% elif req.status == 'REJECTED' %}danger{% else %}warning text-dark{% endif %}">{{ req.get_status_display }}</span></td>
+            <td>
+              {% if req.status == 'PENDING' %}
+                <form method="post" class="d-flex gap-1">
+                  {% csrf_token %}
+                  <input type="hidden" name="req_type" value="teacher">
+                  <input type="hidden" name="req_id" value="{{ req.id }}">
+                  <button name="decision" value="approve" class="btn btn-sm btn-success">Approve</button>
+                  <button name="decision" value="reject" class="btn btn-sm btn-outline-danger">Reject</button>
+                </form>
+              {% else %}
+                <small class="text-muted">Reviewed {{ req.reviewed_at|date:"M d, Y" }}</small>
+              {% endif %}
+            </td>
+          </tr>
+          {% empty %}
+          <tr><td colspan="6" class="text-center text-muted py-4">No teacher registration requests found.</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  {% endif %}
+</div>
+{% endblock %}

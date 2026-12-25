@@ -1,0 +1,55 @@
+<a class="nav-link {% if request.resolver_match.url_name == 'dashboard' %}active{% endif %}"
+   href="{% url 'teachers:dashboard' %}"
+   data-tooltip-title="Dashboard"
+   data-tooltip-desc="View your assigned subjects, students and announcements.">
+  <i class="fa-solid fa-gauge"></i><span class="sidebar-text">Dashboard</span>
+</a>
+
+<a class="nav-link {% if request.resolver_match.url_name == 'students' %}active{% endif %}"
+   href="{% url 'teachers:students' %}"
+   data-tooltip-title="Student Lists"
+   data-tooltip-desc="View students enrolled in your assigned classes.">
+  <i class="fa-solid fa-users"></i><span class="sidebar-text">Student Lists</span>
+</a>
+
+<a class="nav-link {% if request.resolver_match.url_name == 'attendance' %}active{% endif %}"
+   href="{% url 'teachers:attendance' %}"
+   data-tooltip-title="Mark Attendance"
+   data-tooltip-desc="Record daily student attendance for your classes.">
+  <i class="fa-solid fa-clipboard-check"></i><span class="sidebar-text">Mark Attendance</span>
+</a>
+
+<a class="nav-link {% if request.resolver_match.url_name == 'marks' %}active{% endif %}"
+   href="{% url 'teachers:marks' %}"
+   data-tooltip-title="Marks Entry"
+   data-tooltip-desc="Enter and update subject-wise examination marks.">
+  <i class="fa-solid fa-pen-to-square"></i><span class="sidebar-text">Marks Entry</span>
+</a>
+
+<a class="nav-link {% if request.resolver_match.url_name == 'assignments' %}active{% endif %}"
+   href="{% url 'teachers:assignments' %}"
+   data-tooltip-title="Assignments &amp; Homework"
+   data-tooltip-desc="Create class assignments and post daily homework.">
+  <i class="fa-solid fa-book-open-reader"></i><span class="sidebar-text">Assignments &amp; Homework</span>
+</a>
+
+<a class="nav-link {% if 'papers' in request.path %}active{% endif %}"
+   href="{% url 'teachers:papers' %}"
+   data-tooltip-title="Exam Paper Generator"
+   data-tooltip-desc="Build, preview, print and export exam papers as PDF.">
+  <i class="fa-solid fa-file-pen"></i><span class="sidebar-text">Exam Paper Generator</span>
+</a>
+
+<a class="nav-link {% if 'lesson-plans' in request.path %}active{% endif %}"
+   href="{% url 'teachers:lesson_plans' %}"
+   data-tooltip-title="Weekly Lesson Plans"
+   data-tooltip-desc="Create and print daily lesson plans for the week.">
+  <i class="fa-solid fa-calendar-day"></i><span class="sidebar-text">Weekly Lesson Plans</span>
+</a>
+
+<a class="nav-link {% if 'reports' in request.path %}active{% endif %}"
+   href="{% url 'teachers:reports' %}"
+   data-tooltip-title="Performance Reports"
+   data-tooltip-desc="Review student average marks and subject performance.">
+  <i class="fa-solid fa-chart-bar"></i><span class="sidebar-text">Performance Reports</span>
+</a>

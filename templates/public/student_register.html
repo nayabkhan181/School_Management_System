@@ -1,0 +1,49 @@
+{% extends 'base.html' %}
+{% block title %}FBISE Student Portal Registration | {{ school.school_name }}{% endblock %}
+{% block body %}
+<div class="bg-light min-vh-100 py-5">
+  <div class="container">
+    <div class="row justify-content-center">
+      <div class="col-lg-7">
+        <div class="card border-0 shadow-sm rounded-4 p-4 p-md-5">
+          <div class="d-flex justify-content-between align-items-center mb-4">
+            <div>
+              <span class="badge bg-primary-subtle text-primary mb-1">FBISE Student Portal</span>
+              <h3 class="mb-1">Student Registration</h3>
+              <p class="text-muted small mb-0">Select your Federal Board class (Grades 1–12, Matric SSC, or Intermediate HSSC).</p>
+            </div>
+            <a href="{% url 'core:home' %}" class="btn btn-outline-secondary btn-sm">Home</a>
+          </div>
+          <form method="post">
+            {% csrf_token %}
+            <div class="row g-3">
+              <div class="col-md-6"><label class="form-label small fw-semibold">First Name *</label><input name="first_name" class="form-control" required></div>
+              <div class="col-md-6"><label class="form-label small fw-semibold">Last Name *</label><input name="last_name" class="form-control" required></div>
+              <div class="col-md-6"><label class="form-label small fw-semibold">Username *</label><input name="username" class="form-control" required></div>
+              <div class="col-md-6"><label class="form-label small fw-semibold">Email *</label><input type="email" name="email" class="form-control" required></div>
+              <div class="col-md-6"><label class="form-label small fw-semibold">Password (min 8 chars) *</label><input type="password" name="password" minlength="8" class="form-control" required></div>
+              <div class="col-md-6"><label class="form-label small fw-semibold">Confirm Password *</label><input type="password" name="confirm_password" minlength="8" class="form-control" required></div>
+              <div class="col-md-6">
+                <label class="form-label small fw-semibold">Class &amp; Academic Level *</label>
+                <select name="academic_class" class="form-select" required>
+                  {% for c in classes %}
+                    <option value="{{ c.id }}">{{ c.name }} — {{ c.fbise_stream|default:c.get_academic_level_display }}</option>
+                  {% endfor %}
+                </select>
+              </div>
+              <div class="col-md-6"><label class="form-label small fw-semibold">Father's Name *</label><input name="father_name" class="form-control" required></div>
+              <div class="col-md-4"><label class="form-label small fw-semibold">Date of Birth</label><input type="date" name="date_of_birth" value="2010-01-01" class="form-control"></div>
+              <div class="col-md-4"><label class="form-label small fw-semibold">Gender</label><select name="gender" class="form-select"><option value="M">Male</option><option value="F">Female</option><option value="O">Other</option></select></div>
+              <div class="col-md-4"><label class="form-label small fw-semibold">Guardian Phone *</label><input name="guardian_phone" class="form-control" required></div>
+              <div class="col-12"><label class="form-label small fw-semibold">Home Address</label><input name="address" class="form-control"></div>
+              <div class="col-12 mt-3">
+                <button type="submit" class="btn btn-primary btn-lg w-100 fw-semibold">Create Student Account &amp; Enter Portal</button>
+              </div>
+            </div>
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

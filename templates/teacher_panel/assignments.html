@@ -1,0 +1,40 @@
+{% extends 'dashboard_base.html' %}
+{% block page_title %}Assignments & Homework{% endblock %}
+{% block sidebar_nav %}{% include 'teacher_panel/_sidebar.html' %}{% endblock %}
+{% block content %}
+<div class="row g-4 mb-4">
+  <div class="col-lg-6">
+    <div class="card-modern p-4">
+      <h6 class="fw-bold mb-3">Create Assignment</h6>
+      <form method="post" enctype="multipart/form-data" class="row g-2">
+        {% csrf_token %}<input type="hidden" name="kind" value="assignment">
+        <div class="col-md-6"><select name="subject" class="form-select form-select-sm" required>{% for s in subjects %}<option value="{{ s.id }}">{{ s.name }} ({{ s.academic_class.name }})</option>{% endfor %}</select></div>
+        <div class="col-md-6"><input name="title" class="form-control form-control-sm" placeholder="Assignment Title" required></div>
+        <div class="col-md-6"><label class="small text-muted">Due Date</label><input type="date" name="due_date" class="form-control form-control-sm" required></div>
+        <div class="col-md-6"><label class="small text-muted">Max Marks</label><input type="number" name="max_marks" value="100" class="form-control form-control-sm"></div>
+        <div class="col-12"><textarea name="description" rows="2" class="form-control form-control-sm" placeholder="Instructions..." required></textarea></div>
+        <div class="col-12"><input type="file" name="attachment" class="form-control form-control-sm"></div>
+        <div class="col-12"><button class="btn btn-primary btn-sm">Publish Assignment</button></div>
+      </form>
+    </div>
+  </div>
+  <div class="col-lg-6">
+    <div class="card-modern p-4">
+      <h6 class="fw-bold mb-3">Post Daily Homework</h6>
+      <form method="post" class="row g-2">
+        {% csrf_token %}<input type="hidden" name="kind" value="homework">
+        <div class="col-md-6"><select name="subject" class="form-select form-select-sm" required>{% for s in subjects %}<option value="{{ s.id }}">{{ s.name }} ({{ s.academic_class.name }})</option>{% endfor %}</select></div>
+        <div class="col-md-6"><input name="title" class="form-control form-control-sm" placeholder="Homework Title" required></div>
+        <div class="col-12"><label class="small text-muted">Due Date</label><input type="date" name="due_date" class="form-control form-control-sm" required></div>
+        <div class="col-12"><textarea name="description" rows="3" class="form-control form-control-sm" placeholder="Homework details..." required></textarea></div>
+        <div class="col-12"><button class="btn btn-success btn-sm">Post Homework</button></div>
+      </form>
+    </div>
+  </div>
+</div>
+
+<div class="row g-4">
+  <div class="col-lg-6"><div class="card-modern p-3"><h6 class="fw-bold">Recent Assignments</h6>{% for a in assignments %}<div class="border-bottom py-2"><strong>{{ a.title }}</strong> ({{ a.subject.name }}) • Due {{ a.due_date }}</div>{% empty %}<div class="text-muted small">None</div>{% endfor %}</div></div>
+  <div class="col-lg-6"><div class="card-modern p-3"><h6 class="fw-bold">Recent Homework</h6>{% for h in homeworks %}<div class="border-bottom py-2"><strong>{{ h.title }}</strong> ({{ h.subject.name }}) • Due {{ h.due_date }}</div>{% empty %}<div class="text-muted small">None</div>{% endfor %}</div></div>
+</div>
+{% endblock %}

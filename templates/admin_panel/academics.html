@@ -1,0 +1,132 @@
+{% extends 'dashboard_base.html' %}
+{% block page_title %}Academic Management{% endblock %}
+{% block sidebar_nav %}{% include 'admin_panel/_sidebar.html' %}{% endblock %}
+
+{% block content %}
+<div class="row g-4">
+  <div class="col-lg-6">
+    <div class="card-modern p-4">
+      <h6 class="fw-bold mb-3">Create Class</h6>
+      <form method="post" class="row g-2 mb-4">
+        {% csrf_token %}<input type="hidden" name="kind" value="class">
+        <div class="col-md-5"><input name="name" class="form-control form-control-sm" placeholder="Class Name (e.g., Grade 10)" required></div>
+        <div class="col-md-3"><input type="number" name="numeric_level" class="form-control form-control-sm" placeholder="Level" value="1"></div>
+        <div class="col-md-4"><button class="btn btn-primary btn-sm w-100">Add Class</button></div>
+      </form>
+      <div class="d-flex flex-wrap gap-2">
+        {% for c in classes %}<span class="badge bg-light text-dark border p-2">{{ c.name }}</span>{% endfor %}
+      </div>
+    </div>
+  </div>
+
+  <div class="col-lg-6">
+    <div class="card-modern p-4">
+      <h6 class="fw-bold mb-3">Create Section</h6>
+      <form method="post" class="row g-2 mb-4">
+        {% csrf_token %}<input type="hidden" name="kind" value="section">
+        <div class="col-md-5">
+          <select name="academic_class" class="form-select form-select-sm" required>
+            {% for c in classes %}<option value="{{ c.id }}">{{ c.name }}</option>{% endfor %}
+          </select>
+        </div>
+        <div class="col-md-3"><input name="name" class="form-control form-control-sm" placeholder="Section (A)" required></div>
+        <div class="col-md-4"><button class="btn btn-primary btn-sm w-100">Add Section</button></div>
+      </form>
+      <div class="d-flex flex-wrap gap-2">
+        {% for sec in sections %}<span class="badge bg-secondary-subtle text-dark p-2">{{ sec }}</span>{% endfor %}
+      </div>
+    </div>
+  </div>
+
+  <div class="col-lg-6">
+    <div class="card-modern p-4">
+      <h6 class="fw-bold mb-3">Add Course</h6>
+      <form method="post" class="row g-2 mb-3">
+        {% csrf_token %}<input type="hidden" name="kind" value="course">
+        <div class="col-md-5"><input name="name" class="form-control form-control-sm" placeholder="Course Name" required></div>
+        <div class="col-md-3"><input name="code" class="form-control form-control-sm" placeholder="Code" required></div>
+        <div class="col-md-4"><button class="btn btn-primary btn-sm w-100">Add Course</button></div>
+      </form>
+      <ul class="list-group list-group-flush small">
+        {% for cr in courses %}<li class="list-group-item px-0">{{ cr.code }} - {{ cr.name }}</li>{% endfor %}
+      </ul>
+    </div>
+  </div>
+
+  <div class="col-lg-6" id="subjects-section">
+    <div class="card-modern p-4">
+      <h6 class="fw-bold mb-3">Add &amp; Assign Subject</h6>
+      <form method="post" class="row g-2 mb-3">
+        {% csrf_token %}<input type="hidden" name="kind" value="subject">
+        <div class="col-md-4"><input name="name" class="form-control form-control-sm" placeholder="Subject Name" required></div>
+        <div class="col-md-2"><input name="code" class="form-control form-control-sm" placeholder="Code" required></div>
+        <div class="col-md-3">
+          <select name="academic_class" class="form-select form-select-sm" required>
+            {% for c in classes %}<option value="{{ c.id }}">{{ c.name }}</option>{% endfor %}
+          </select>
+        </div>
+        <div class="col-md-3">
+          <select name="teacher" class="form-select form-select-sm">
+            <option value="">-- Teacher --</option>
+            {% for t in teachers %}<option value="{{ t.id }}">{{ t.user.get_full_name|default:t.user.username }}</option>{% endfor %}
+          </select>
+        </div>
+        <div class="col-12">
+          <textarea name="syllabus" rows="2" class="form-control form-control-sm" placeholder="FBISE Syllabus chapters &amp; topics..."></textarea>
+        </div>
+        <div class="col-12"><button class="btn btn-primary btn-sm">Save Subject</button></div>
+      </form>
+      <table class="table table-sm small mb-0">
+        <thead><tr><th>Subject</th><th>Class</th><th>Teacher</th><th>Syllabus</th></tr></thead>
+        <tbody>
+          {% for sub in subjects %}
+            <tr>
+              <td>{{ sub.name }} ({{ sub.code }})</td>
+              <td>{{ sub.academic_class.name }}</td>
+              <td>{{ sub.teacher.user.get_full_name|default:"Unassigned" }}</td>
+              <td>{{ sub.syllabus|truncatechars:45|default:"-" }}</td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="col-12" id="teacher-assignments-section">
+    <div class="card-modern p-4">
+      <h6 class="fw-bold mb-3">Assign, Change, or Remove Teachers by Grade (Grades 1–12)</h6>
+      <div class="table-responsive">
+        <table class="table table-sm align-middle mb-0">
+          <thead><tr><th>Grade</th><th>FBISE Level</th><th>Assigned Teachers</th><th>Update Assignment</th></tr></thead>
+          <tbody>
+            {% for c in classes %}
+            <tr>
+              <td class="fw-semibold">{{ c.name }}</td>
+              <td class="small text-muted">{{ c.fbise_stream|default:c.get_academic_level_display }}</td>
+              <td>
+                {% for t in c.teachers.all %}
+                  <span class="badge bg-primary-subtle text-primary mb-1">{{ t.user.get_full_name|default:t.user.username }} ({{ t.specialization }})</span>
+                {% empty %}
+                  <span class="text-danger small">Unassigned</span>
+                {% endfor %}
+              </td>
+              <td>
+                <form method="post" class="d-flex gap-2 align-items-center">
+                  {% csrf_token %}<input type="hidden" name="kind" value="assign_class_teachers"><input type="hidden" name="academic_class" value="{{ c.id }}">
+                  <select name="teachers" class="form-select form-select-sm" multiple size="2" style="min-width:220px;">
+                    {% for t in teachers %}
+                      <option value="{{ t.id }}" {% if t in c.teachers.all %}selected{% endif %}>{{ t.user.get_full_name|default:t.user.username }} ({{ t.specialization }})</option>
+                    {% endfor %}
+                  </select>
+                  <button class="btn btn-primary btn-sm text-nowrap">Save</button>
+                </form>
+              </td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

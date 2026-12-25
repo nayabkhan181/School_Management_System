@@ -1,0 +1,68 @@
+{% extends 'dashboard_base.html' %}
+{% block page_title %}Fee Management{% endblock %}
+{% block sidebar_nav %}{% include 'admin_panel/_sidebar.html' %}{% endblock %}
+
+{% block content %}
+<div class="row g-4 mb-4">
+  <div class="col-lg-6">
+    <div class="card-modern p-4">
+      <h6 class="fw-bold mb-3">Add Monthly Fee Structure</h6>
+      <form method="post" class="row g-2">
+        {% csrf_token %}<input type="hidden" name="action" value="create_structure">
+        <div class="col-md-4"><select name="academic_class" class="form-select form-select-sm">{% for c in classes %}<option value="{{ c.id }}">{{ c.name }}</option>{% endfor %}</select></div>
+        <div class="col-md-4"><input name="title" class="form-control form-control-sm" placeholder="Tuition Fee" required></div>
+        <div class="col-md-4"><input type="number" step="0.01" name="amount" class="form-control form-control-sm" placeholder="Amount ($)" required></div>
+        <div class="col-12"><button class="btn btn-primary btn-sm">Add Structure</button></div>
+      </form>
+    </div>
+  </div>
+  <div class="col-lg-6">
+    <div class="card-modern p-4">
+      <h6 class="fw-bold mb-3">Create Student Fee Invoice</h6>
+      <form method="post" class="row g-2">
+        {% csrf_token %}<input type="hidden" name="action" value="create_fee">
+        <div class="col-md-4"><select name="student" class="form-select form-select-sm">{% for s in students %}<option value="{{ s.id }}">{{ s.admission_number }} - {{ s.user.get_full_name }}</option>{% endfor %}</select></div>
+        <div class="col-md-4"><input name="title" class="form-control form-control-sm" placeholder="Monthly Tuition" required></div>
+        <div class="col-md-4"><input name="billing_month" class="form-control form-control-sm" placeholder="Dec 2026" required></div>
+        <div class="col-md-4"><input type="number" step="0.01" name="amount_due" class="form-control form-control-sm" placeholder="Amount" required></div>
+        <div class="col-md-4"><input type="date" name="due_date" class="form-control form-control-sm" required></div>
+        <div class="col-md-4"><button class="btn btn-success btn-sm w-100">Issue Fee</button></div>
+      </form>
+    </div>
+  </div>
+</div>
+
+<div class="card-modern p-3">
+  <h6 class="fw-bold mb-3">Student Fee Records</h6>
+  <div class="table-responsive">
+    <table class="table table-sm align-middle mb-0">
+      <thead><tr><th>Student</th><th>Fee / Month</th><th>Due</th><th>Paid</th><th>Status</th><th>Record Payment / Receipts</th></tr></thead>
+      <tbody>
+        {% for f in fees %}
+        <tr>
+          <td>{{ f.student.user.get_full_name }} ({{ f.student.admission_number }})</td>
+          <td>{{ f.title }} <small class="text-muted">({{ f.billing_month }})</small></td>
+          <td>${{ f.amount_due }}</td>
+          <td>${{ f.amount_paid }}</td>
+          <td><span class="badge bg-{% if f.status == 'PAID' %}success{% elif f.status == 'PARTIAL' %}warning text-dark{% else %}danger{% endif %}">{{ f.status }}</span></td>
+          <td>
+            {% if f.status != 'PAID' %}
+              <form method="post" class="d-inline-flex gap-1">
+                {% csrf_token %}<input type="hidden" name="action" value="record_payment"><input type="hidden" name="fee_id" value="{{ f.id }}">
+                <input type="number" step="0.01" name="amount" class="form-control form-control-sm" style="width:90px;" value="{{ f.balance }}" required>
+                <button class="btn btn-sm btn-primary">Pay</button>
+              </form>
+            {% endif %}
+            {% for p in f.payments.all %}
+              <a href="{% url 'core:admin_fee_receipt_pdf' p.id %}" target="_blank" class="btn btn-sm btn-outline-danger ms-1"><i class="fa-solid fa-receipt"></i> {{ p.receipt_number }}</a>
+            {% endfor %}
+          </td>
+        </tr>
+        {% empty %}
+        <tr><td colspan="6" class="text-center text-muted py-4">No fee records yet.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

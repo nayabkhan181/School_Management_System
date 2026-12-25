@@ -1,0 +1,153 @@
+{% extends 'dashboard_base.html' %}
+{% block page_title %}Teacher Management{% endblock %}
+{% block sidebar_nav %}{% include 'admin_panel/_sidebar.html' %}{% endblock %}
+
+{% block content %}
+{% if new_creds %}
+<div class="alert alert-success alert-dismissible fade show border-0 shadow-sm mb-3" role="alert">
+  <h6 class="alert-heading fw-bold mb-1"><i class="fa-solid fa-key me-2"></i>New Teacher Account Created</h6>
+  <p class="mb-1 small">Share these one-time credentials with <strong>{{ new_creds.name }}</strong>. They will be required to change this temporary password on first login.</p>
+  <div class="bg-white rounded p-2 d-inline-block border small">
+    <strong>Username:</strong> <code>{{ new_creds.username }}</code> &nbsp;|&nbsp;
+    <strong>Temporary Password:</strong> <code>{{ new_creds.temp_password }}</code>
+  </div>
+  <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+</div>
+{% endif %}
+
+<div class="card-modern p-3 mb-3">
+  <form method="get" class="row g-2 align-items-center">
+    <div class="col-md-5">
+      <input type="text" name="q" value="{{ q }}" class="form-control form-control-sm" placeholder="Search by name, ID, email, or specialization...">
+    </div>
+    <div class="col-md-3">
+      <select name="status" class="form-select form-select-sm">
+        <option value="">All Statuses</option>
+        <option value="active" {% if status_filter == 'active' %}selected{% endif %}>Active</option>
+        <option value="inactive" {% if status_filter == 'inactive' %}selected{% endif %}>Inactive / Suspended</option>
+      </select>
+    </div>
+    <div class="col-md-2">
+      <button class="btn btn-outline-primary btn-sm w-100">Filter</button>
+    </div>
+    <div class="col-md-2 text-md-end">
+      <button type="button" class="btn btn-primary btn-sm w-100" data-bs-toggle="modal" data-bs-target="#addTeacherModal">
+        <i class="fa-solid fa-plus me-1"></i> Add New Teacher
+      </button>
+    </div>
+  </form>
+</div>
+
+<div class="card-modern p-3">
+  <div class="table-responsive">
+    <table id="teachersTable" class="table table-hover align-middle mb-0">
+      <thead class="table-light">
+        <tr>
+          <th>Emp ID</th>
+          <th>Teacher</th>
+          <th>Specialization</th>
+          <th>Assigned Classes</th>
+          <th>Last Login</th>
+          <th>Status</th>
+          <th>Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for t in teachers %}
+        <tr>
+          <td class="fw-semibold">
+            {{ t.employee_id }}
+            {% if t.is_demo %}<div class="badge bg-light text-secondary border" style="font-size:0.65rem;">Demo</div>{% endif %}
+          </td>
+          <td>
+            <a href="{% url 'core:admin_teacher_detail' t.id %}" class="fw-semibold text-decoration-none">
+              {{ t.user.get_full_name|default:t.user.username }}
+            </a>
+            <div class="small text-muted">{{ t.user.email }}</div>
+          </td>
+          <td>{{ t.specialization }} <div class="small text-muted">{{ t.qualification }} ({{ t.experience_years }} yrs)</div></td>
+          <td>{% for c in t.assigned_classes.all %}<span class="badge bg-light text-dark border">{{ c.name }}</span> {% empty %}<span class="text-muted small">-</span>{% endfor %}</td>
+          <td class="small text-muted">{% if t.user.last_login %}{{ t.user.last_login|date:"M d, Y H:i" }}{% else %}Never{% endif %}</td>
+          <td>
+            {% if t.user.is_suspended %}<span class="badge bg-danger">Suspended</span>
+            {% elif t.user.is_active %}<span class="badge bg-success">Active</span>
+            {% else %}<span class="badge bg-secondary">Inactive</span>{% endif %}
+          </td>
+          <td class="d-flex gap-1">
+            <a href="{% url 'core:admin_teacher_detail' t.id %}" class="btn btn-sm btn-outline-primary" title="Edit Profile &amp; Assignments"><i class="fa-solid fa-pen-to-square"></i></a>
+            <form method="post" class="d-inline">
+              {% csrf_token %}
+              <input type="hidden" name="action" value="toggle_active">
+              <input type="hidden" name="teacher_id" value="{{ t.id }}">
+              <button class="btn btn-sm btn-outline-secondary" title="Activate/Deactivate"><i class="fa-solid fa-power-off"></i></button>
+            </form>
+            <form method="post" class="d-inline">
+              {% csrf_token %}
+              <input type="hidden" name="action" value="delete">
+              <input type="hidden" name="teacher_id" value="{{ t.id }}">
+              <button class="btn btn-sm btn-outline-danger" data-confirm="Remove teacher {{ t.employee_id }}?" title="Remove Teacher"><i class="fa-solid fa-trash"></i></button>
+            </form>
+          </td>
+        </tr>
+        {% empty %}
+        <tr><td colspan="7" class="text-center text-muted py-4">No teachers found.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+
+  {% if page_obj.has_other_pages %}
+  <nav class="mt-3">
+    <ul class="pagination pagination-sm justify-content-end mb-0">
+      {% if page_obj.has_previous %}<li class="page-item"><a class="page-link" href="?page={{ page_obj.previous_page_number }}&q={{ q }}&status={{ status_filter }}">Previous</a></li>{% endif %}
+      <li class="page-item disabled"><span class="page-link">Page {{ page_obj.number }} of {{ page_obj.paginator.num_pages }}</span></li>
+      {% if page_obj.has_next %}<li class="page-item"><a class="page-link" href="?page={{ page_obj.next_page_number }}&q={{ q }}&status={{ status_filter }}">Next</a></li>{% endif %}
+    </ul>
+  </nav>
+  {% endif %}
+</div>
+
+<!-- Add New Teacher Modal -->
+<div class="modal fade" id="addTeacherModal" tabindex="-1">
+  <div class="modal-dialog modal-lg">
+    <form method="post" enctype="multipart/form-data" class="modal-content">
+      {% csrf_token %}
+      <input type="hidden" name="action" value="add">
+      <div class="modal-header">
+        <h5 class="modal-title"><i class="fa-solid fa-chalkboard-user me-2 text-primary"></i>Add New Teacher</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+      </div>
+      <div class="modal-body">
+        <div class="alert alert-info small py-2 mb-3">
+          A secure temporary password will be generated automatically. The teacher will be required to change it on first login.
+        </div>
+        <div class="row g-3">
+          <div class="col-md-6"><label class="form-label small fw-semibold">Full Name *</label><input name="full_name" class="form-control form-control-sm" placeholder="e.g., Dr. Zafar Iqbal" required></div>
+          <div class="col-md-6"><label class="form-label small fw-semibold">Email Address *</label><input type="email" name="email" class="form-control form-control-sm" required></div>
+          <div class="col-md-4"><label class="form-label small fw-semibold">Phone Number *</label><input name="phone" class="form-control form-control-sm" required></div>
+          <div class="col-md-4"><label class="form-label small fw-semibold">Username (optional)</label><input name="username" class="form-control form-control-sm" placeholder="Auto-generated if blank"></div>
+          <div class="col-md-4"><label class="form-label small fw-semibold">Years of Experience *</label><input type="number" name="experience_years" min="0" value="1" class="form-control form-control-sm" required></div>
+          <div class="col-md-6"><label class="form-label small fw-semibold">Highest Qualification *</label><input name="qualification" class="form-control form-control-sm" placeholder="e.g., M.Phil Physics" required></div>
+          <div class="col-md-6"><label class="form-label small fw-semibold">Subject Specialization *</label><input name="specialization" class="form-control form-control-sm" placeholder="e.g., Physics" required></div>
+          <div class="col-md-6">
+            <label class="form-label small fw-semibold">Assigned Classes</label>
+            <select name="assigned_classes" class="form-select form-select-sm" multiple size="4">
+              {% for c in classes %}<option value="{{ c.id }}">{{ c.name }}</option>{% endfor %}
+            </select>
+          </div>
+          <div class="col-md-6">
+            <label class="form-label small fw-semibold">Profile Photograph</label>
+            <input type="file" name="photo" class="form-control form-control-sm" accept="image/*">
+            <label class="form-label small fw-semibold mt-2">Short Bio</label>
+            <textarea name="bio" rows="2" class="form-control form-control-sm" placeholder="Brief professional introduction..."></textarea>
+          </div>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-light" data-bs-dismiss="modal">Cancel</button>
+        <button type="submit" class="btn btn-primary px-4">Create Teacher Account</button>
+      </div>
+    </form>
+  </div>
+</div>
+{% endblock %}

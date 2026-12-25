@@ -1,0 +1,33 @@
+{% extends 'dashboard_base.html' %}
+{% block page_title %}Subject-Wise Marks Entry{% endblock %}
+{% block sidebar_nav %}{% include 'teacher_panel/_sidebar.html' %}{% endblock %}
+{% block content %}
+<div class="card-modern p-3 mb-4">
+  <form method="get" class="row g-2 align-items-end">
+    <div class="col-md-4"><label class="small fw-semibold">Examination</label><select name="exam_id" class="form-select form-select-sm" required><option value="">Select Exam</option>{% for e in exams %}<option value="{{ e.id }}" {% if exam_id == e.id|stringformat:"s" %}selected{% endif %}>{{ e.name }} ({{ e.academic_class.name }})</option>{% endfor %}</select></div>
+    <div class="col-md-4"><label class="small fw-semibold">Subject</label><select name="subject_id" class="form-select form-select-sm" required><option value="">Select Subject</option>{% for s in subjects %}<option value="{{ s.id }}" {% if subject_id == s.id|stringformat:"s" %}selected{% endif %}>{{ s.name }} ({{ s.academic_class.name }})</option>{% endfor %}</select></div>
+    <div class="col-md-4"><button class="btn btn-primary btn-sm">Load Sheet</button></div>
+  </form>
+</div>
+
+{% if students %}
+<form method="post" class="card-modern p-3">
+  {% csrf_token %}
+  <input type="hidden" name="exam_id" value="{{ exam_id }}"><input type="hidden" name="subject_id" value="{{ subject_id }}">
+  <table class="table table-sm align-middle">
+    <thead><tr><th>Adm No</th><th>Student</th><th>Obtained Marks</th><th>Remarks</th></tr></thead>
+    <tbody>
+      {% for s in students %}
+      <tr>
+        <td>{{ s.admission_number }}</td>
+        <td>{{ s.user.get_full_name }}</td>
+        <td><input type="number" step="0.5" min="0" name="marks_{{ s.id }}" class="form-control form-control-sm" style="width:120px;" required></td>
+        <td><input name="remarks_{{ s.id }}" class="form-control form-control-sm"></td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  <button type="submit" class="btn btn-success">Save Marks</button>
+</form>
+{% endif %}
+{% endblock %}

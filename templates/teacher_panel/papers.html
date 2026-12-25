@@ -1,0 +1,43 @@
+{% extends 'dashboard_base.html' %}
+{% block page_title %}Examination Paper Generator{% endblock %}
+{% block sidebar_nav %}{% include 'teacher_panel/_sidebar.html' %}{% endblock %}
+{% block content %}
+<div class="row g-4">
+  <div class="col-lg-5">
+    <div class="card-modern p-4">
+      <h6 class="fw-bold mb-3">Create New Examination Paper</h6>
+      <form method="post" class="row g-2">
+        {% csrf_token %}
+        <div class="col-12"><label class="small">School Name</label><input name="school_name" class="form-control form-control-sm" value="{{ school.school_name }}" required></div>
+        <div class="col-12"><label class="small">Examination Title</label><input name="exam_title" class="form-control form-control-sm" placeholder="e.g., Mid-Term Examination 2026" required></div>
+        <div class="col-12"><label class="small">Class & Subject</label><select name="subject" class="form-select form-select-sm" required>{% for s in subjects %}<option value="{{ s.id }}">{{ s.academic_class.name }} - {{ s.name }}</option>{% endfor %}</select></div>
+        <div class="col-6"><label class="small">Total Marks</label><input type="number" name="total_marks" value="100" class="form-control form-control-sm" required></div>
+        <div class="col-6"><label class="small">Duration</label><input name="duration" value="2 Hours" class="form-control form-control-sm" required></div>
+        <div class="col-12"><label class="small">Instructions</label><textarea name="instructions" rows="2" class="form-control form-control-sm">Attempt all questions clearly.</textarea></div>
+        <div class="col-12 mt-2"><button class="btn btn-primary btn-sm w-100">Create & Add Questions</button></div>
+      </form>
+    </div>
+  </div>
+  <div class="col-lg-7">
+    <div class="card-modern p-4">
+      <h6 class="fw-bold mb-3">Saved Examination Papers</h6>
+      <div class="list-group list-group-flush">
+        {% for p in papers %}
+          <div class="list-group-item px-0 d-flex justify-content-between align-items-center">
+            <div>
+              <strong>{{ p.exam_title }}</strong>
+              <div class="small text-muted">{{ p.academic_class.name }} • {{ p.subject.name }} • {{ p.total_marks }} Marks ({{ p.duration }})</div>
+            </div>
+            <div class="d-flex gap-1">
+              <a href="{% url 'teachers:paper_detail' p.id %}" class="btn btn-sm btn-outline-primary">Edit / Preview</a>
+              <a href="{% url 'teachers:paper_pdf' p.id %}" target="_blank" class="btn btn-sm btn-outline-danger"><i class="fa-solid fa-file-pdf"></i> PDF</a>
+            </div>
+          </div>
+        {% empty %}
+          <div class="text-muted small">No exam papers created yet.</div>
+        {% endfor %}
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

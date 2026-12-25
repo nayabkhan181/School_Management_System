@@ -1,0 +1,109 @@
+{% extends 'dashboard_base.html' %}
+{% block page_title %}Teacher Profile: {{ teacher.user.get_full_name|default:teacher.user.username }}{% endblock %}
+{% block sidebar_nav %}{% include 'admin_panel/_sidebar.html' %}{% endblock %}
+
+{% block content %}
+<div class="row g-4">
+  <div class="col-lg-4">
+    <div class="card-modern p-4 mb-4">
+      <div class="d-flex justify-content-between align-items-start mb-2">
+        <div>
+          <h5 class="mb-0">{{ teacher.user.get_full_name|default:teacher.user.username }}</h5>
+          <div class="text-muted small">{{ teacher.employee_id }} &bull; @{{ teacher.user.username }}</div>
+        </div>
+        {% if teacher.user.is_suspended %}<span class="badge bg-danger">Suspended</span>
+        {% elif teacher.user.is_active %}<span class="badge bg-success">Active</span>
+        {% else %}<span class="badge bg-secondary">Inactive</span>{% endif %}
+      </div>
+      <hr>
+      <p class="small mb-1"><strong>Email:</strong> {{ teacher.user.email }}</p>
+      <p class="small mb-1"><strong>Phone:</strong> {{ teacher.user.phone|default:"-" }}</p>
+      <p class="small mb-1"><strong>Qualification:</strong> {{ teacher.qualification }}</p>
+      <p class="small mb-1"><strong>Specialization:</strong> {{ teacher.specialization }}</p>
+      <p class="small mb-1"><strong>Experience:</strong> {{ teacher.experience_years }} years</p>
+      <p class="small mb-3"><strong>Last Login:</strong> {% if teacher.user.last_login %}{{ teacher.user.last_login|date:"M d, Y H:i" }}{% else %}Never{% endif %}</p>
+      <form method="post" class="mb-2">
+        {% csrf_token %}
+        <input type="hidden" name="action" value="toggle_active">
+        <button class="btn btn-sm btn-outline-{% if teacher.user.is_active %}warning{% else %}success{% endif %} w-100">
+          {% if teacher.user.is_active %}Deactivate Account{% else %}Activate Account{% endif %}
+        </button>
+      </form>
+      <form method="post">
+        {% csrf_token %}
+        <input type="hidden" name="action" value="delete_teacher">
+        <button class="btn btn-sm btn-outline-danger w-100" data-confirm="Delete teacher {{ teacher.employee_id }} permanently?">
+          Delete Teacher
+        </button>
+      </form>
+    </div>
+
+    <div class="card-modern p-4">
+      <h6 class="fw-bold mb-3">Edit Teacher Profile</h6>
+      <form method="post" enctype="multipart/form-data" class="row g-2">
+        {% csrf_token %}<input type="hidden" name="action" value="edit_profile">
+        <div class="col-6"><input name="first_name" value="{{ teacher.user.first_name }}" class="form-control form-control-sm" placeholder="First Name" required></div>
+        <div class="col-6"><input name="last_name" value="{{ teacher.user.last_name }}" class="form-control form-control-sm" placeholder="Last Name" required></div>
+        <div class="col-12"><input type="email" name="email" value="{{ teacher.user.email }}" class="form-control form-control-sm" placeholder="Email"></div>
+        <div class="col-12"><input name="phone" value="{{ teacher.user.phone }}" class="form-control form-control-sm" placeholder="Phone"></div>
+        <div class="col-12"><input name="qualification" value="{{ teacher.qualification }}" class="form-control form-control-sm" placeholder="Qualification"></div>
+        <div class="col-8"><input name="specialization" value="{{ teacher.specialization }}" class="form-control form-control-sm" placeholder="Specialization"></div>
+        <div class="col-4"><input type="number" name="experience_years" value="{{ teacher.experience_years }}" class="form-control form-control-sm" placeholder="Yrs"></div>
+        <div class="col-12"><textarea name="bio" rows="2" class="form-control form-control-sm" placeholder="Bio">{{ teacher.bio }}</textarea></div>
+        <div class="col-12"><input type="file" name="photo" class="form-control form-control-sm" accept="image/*"></div>
+        <div class="col-12"><button class="btn btn-primary btn-sm w-100">Save Profile</button></div>
+      </form>
+    </div>
+  </div>
+
+  <div class="col-lg-8">
+    <div class="card-modern p-4 mb-4">
+      <h6 class="fw-bold mb-3">Assign Classes &amp; Subjects</h6>
+      <form method="post" class="row g-3">
+        {% csrf_token %}
+        <input type="hidden" name="action" value="assign">
+        <div class="col-md-6">
+          <label class="form-label small fw-semibold">Assigned Classes</label>
+          <select name="assigned_classes" class="form-select form-select-sm" multiple size="5">
+            {% for c in classes %}
+              <option value="{{ c.id }}" {% if c in teacher.assigned_classes.all %}selected{% endif %}>{{ c.name }}</option>
+            {% endfor %}
+          </select>
+        </div>
+        <div class="col-md-6">
+          <label class="form-label small fw-semibold">Assigned Subjects</label>
+          <select name="assigned_subjects" class="form-select form-select-sm" multiple size="5">
+            {% for s in all_subjects %}
+              <option value="{{ s.id }}" {% if s.teacher_id == teacher.id %}selected{% endif %}>{{ s.name }} ({{ s.academic_class.name }})</option>
+            {% endfor %}
+          </select>
+        </div>
+        <div class="col-12">
+          <button type="submit" class="btn btn-primary btn-sm">Save Assignments</button>
+        </div>
+      </form>
+    </div>
+
+    <div class="card-modern p-4">
+      <h6 class="fw-bold mb-3">Recent Login Activity</h6>
+      <div class="table-responsive">
+        <table class="table table-sm mb-0">
+          <thead><tr><th>Time</th><th>Event</th><th>IP Address</th><th>Details</th></tr></thead>
+          <tbody>
+            {% for log in login_logs %}
+              <tr>
+                <td class="small">{{ log.created_at|date:"M d, Y H:i" }}</td>
+                <td><span class="badge bg-{% if log.event_type == 'LOGIN_SUCCESS' %}success{% else %}warning text-dark{% endif %}">{{ log.get_event_type_display }}</span></td>
+                <td class="small">{{ log.ip_address }}</td>
+                <td class="small text-muted">{{ log.details }}</td>
+              </tr>
+            {% empty %}
+              <tr><td colspan="4" class="text-muted text-center py-3">No login activity recorded yet.</td></tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

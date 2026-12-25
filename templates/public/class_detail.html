@@ -1,0 +1,98 @@
+{% extends 'base.html' %}
+{% block title %}{{ academic_class.name }} | {{ school.school_name }}{% endblock %}
+{% block body %}
+<div class="bg-light min-vh-100 py-5">
+  <div class="container">
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4">
+      <div>
+        <span class="badge bg-primary mb-1">{{ academic_class.get_academic_level_display }}</span>
+        <h2 class="mb-1">{{ academic_class.name }} {% if academic_class.fbise_stream %}&mdash; {{ academic_class.fbise_stream }}{% endif %}</h2>
+        <p class="text-muted small mb-0">{{ academic_class.description|default:"Federal Board (FBISE) Curriculum" }}</p>
+      </div>
+      <div class="d-flex gap-2">
+        <a href="{% url 'core:teachers_directory' %}?class_id={{ academic_class.id }}" class="btn btn-outline-primary btn-sm">Filter in Directory</a>
+        <a href="{% url 'core:home' %}" class="btn btn-outline-secondary btn-sm"><i class="fa-solid fa-arrow-left me-1"></i> Back to Home</a>
+      </div>
+    </div>
+
+    <!-- Quick Grade Switcher (Grades 1 to 12) -->
+    <div class="card-modern p-3 mb-4">
+      <div class="d-flex flex-wrap gap-2 align-items-center">
+        <span class="small fw-semibold text-muted me-2">Switch Class:</span>
+        {% for c in all_classes %}
+          <a href="{% url 'core:class_detail' c.id %}" class="btn btn-sm {% if c.id == academic_class.id %}btn-primary{% else %}btn-outline-secondary{% endif %}">
+            {{ c.name }}
+          </a>
+        {% endfor %}
+      </div>
+    </div>
+
+    <!-- Assigned Teachers Section -->
+    <div class="mb-5">
+      <div class="d-flex justify-content-between align-items-center mb-3">
+        <h4 class="mb-0"><i class="fa-solid fa-chalkboard-user text-primary me-2"></i>Assigned Teachers ({{ assigned_teachers.count }})</h4>
+      </div>
+      <div class="row g-4">
+        {% for teacher in assigned_teachers %}
+          <div class="col-12 col-sm-6 col-lg-3">
+            <div class="card-modern p-4 h-100 d-flex flex-column text-center">
+              <div class="mb-3 mx-auto">
+                <img src="{{ teacher.avatar_url }}" alt="{{ teacher.user.get_full_name }}" width="80" height="80" class="rounded-circle object-fit-cover border shadow-sm">
+              </div>
+              <div class="mb-2 d-flex justify-content-center flex-wrap gap-1">
+                <span class="badge bg-primary-subtle text-primary">{{ teacher.specialization }}</span>
+                {% if teacher.is_demo %}<span class="badge bg-light text-secondary border">Demo Teacher</span>{% endif %}
+              </div>
+              <h6 class="fw-bold mb-1">{{ teacher.user.get_full_name|default:teacher.user.username }}</h6>
+              <div class="small text-muted mb-2">{{ teacher.qualification }}</div>
+              <div class="small fw-semibold text-secondary mb-3">{{ teacher.experience_years }} Years Experience</div>
+              <p class="small text-muted flex-grow-1 mb-3">{{ teacher.bio|truncatechars:85 }}</p>
+              <a href="{% url 'core:teacher_public_profile' teacher.id %}" class="btn btn-outline-primary btn-sm w-100 mt-auto">View Profile</a>
+            </div>
+          </div>
+        {% empty %}
+          <div class="col-12">
+            <div class="card-modern p-4 text-center text-muted">No teachers are currently assigned to {{ academic_class.name }}.</div>
+          </div>
+        {% endfor %}
+      </div>
+    </div>
+
+    <!-- Subjects & FBISE Resources -->
+    <div class="row g-4">
+      <div class="col-lg-6">
+        <div class="card-modern p-4 h-100">
+          <h5 class="mb-3"><i class="fa-solid fa-book text-primary me-2"></i>Subjects &amp; Syllabus</h5>
+          {% for sub in subjects %}
+            <div class="border-bottom pb-2 mb-2">
+              <div class="d-flex justify-content-between">
+                <strong>{{ sub.name }} ({{ sub.code }})</strong>
+                <span class="small text-muted">{{ sub.teacher.user.get_full_name|default:"Faculty Assigned" }}</span>
+              </div>
+              <p class="small text-secondary mb-0">{{ sub.syllabus|default:"FBISE standard curriculum." }}</p>
+            </div>
+          {% empty %}
+            <div class="text-muted small">No subjects listed yet for this class.</div>
+          {% endfor %}
+        </div>
+      </div>
+      <div class="col-lg-6">
+        <div class="card-modern p-4 h-100">
+          <h5 class="mb-3"><i class="fa-solid fa-file-lines text-danger me-2"></i>Study Materials &amp; Past Papers</h5>
+          {% for r in resources %}
+            <div class="border-bottom pb-2 mb-2">
+              <div class="d-flex justify-content-between">
+                <strong class="small">{{ r.title }}</strong>
+                <span class="badge bg-info-subtle text-dark">{{ r.get_resource_type_display }}</span>
+              </div>
+              <p class="small text-muted mb-0">{{ r.description }}</p>
+            </div>
+          {% empty %}
+            <div class="text-muted small">No study resources uploaded for {{ academic_class.name }} yet.</div>
+          {% endfor %}
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
