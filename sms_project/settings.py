@@ -175,6 +175,7 @@ SESSION_EXPIRE_AT_BROWSER_CLOSE = False
 USE_CLOUDFLARE_PROXY = os.getenv('USE_CLOUDFLARE_PROXY', 'False').lower() in ('true', '1', 'yes')
 if USE_CLOUDFLARE_PROXY or os.getenv('VERCEL'):
     SECURE_PROXY_SSL_HEADER = ('HTTP_X_FORWARDED_PROTO', 'https')
+if USE_CLOUDFLARE_PROXY:
     USE_X_FORWARDED_HOST = True
 
 SECURE_SSL_REDIRECT = os.getenv('SECURE_SSL_REDIRECT', 'False').lower() in ('true', '1', 'yes')
