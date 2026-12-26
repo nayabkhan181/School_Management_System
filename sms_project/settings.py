@@ -9,14 +9,34 @@ load_dotenv(BASE_DIR / '.env')
 SECRET_KEY = os.getenv('SECRET_KEY', 'django-insecure-change-me-in-production')
 DEBUG = os.getenv('DEBUG', 'False').lower() in ('true', '1', 'yes')
 
-if DEBUG:
+if DEBUG and not os.getenv('VERCEL'):
     ALLOWED_HOSTS = ['localhost', '127.0.0.1']
 else:
-    ALLOWED_HOSTS = [
-        'localhost',
-        '127.0.0.1',
-        '.vercel.app',
+    _raw_hosts = [
+        h.strip()
+        for h in os.getenv('ALLOWED_HOSTS', '').split(',')
+        if h.strip() and h.strip() != '*'
     ]
+    for _base in ('localhost', '127.0.0.1', '.vercel.app'):
+        if _base not in _raw_hosts:
+            _raw_hosts.append(_base)
+    for _env_host in (
+        os.getenv('VERCEL_URL', '').strip(),
+        os.getenv('VERCEL_BRANCH_URL', '').strip(),
+        os.getenv('VERCEL_PROJECT_PRODUCTION_URL', '').strip(),
+    ):
+        if _env_host and _env_host not in _raw_hosts:
+            _raw_hosts.append(_env_host)
+    ALLOWED_HOSTS = _raw_hosts
+
+_csrf_origins = [o.strip() for o in os.getenv('CSRF_TRUSTED_ORIGINS', '').split(',') if o.strip()]
+for _host in ALLOWED_HOSTS:
+    if _host in ('*', 'localhost', '127.0.0.1'):
+        continue
+    _origin = f'https://*{_host}' if _host.startswith('.') else f'https://{_host}'
+    if _origin not in _csrf_origins:
+        _csrf_origins.append(_origin)
+CSRF_TRUSTED_ORIGINS = _csrf_origins
 
 
 
@@ -153,7 +173,7 @@ SESSION_SAVE_EVERY_REQUEST = False
 SESSION_EXPIRE_AT_BROWSER_CLOSE = False
 
 USE_CLOUDFLARE_PROXY = os.getenv('USE_CLOUDFLARE_PROXY', 'False').lower() in ('true', '1', 'yes')
-if USE_CLOUDFLARE_PROXY:
+if USE_CLOUDFLARE_PROXY or os.getenv('VERCEL'):
     SECURE_PROXY_SSL_HEADER = ('HTTP_X_FORWARDED_PROTO', 'https')
     USE_X_FORWARDED_HOST = True
 
