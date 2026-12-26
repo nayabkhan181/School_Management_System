@@ -96,7 +96,12 @@ TEMPLATES = [
 
 WSGI_APPLICATION = 'sms_project.wsgi.application'
 
-DATABASE_URL = os.getenv('DATABASE_URL', '').strip()
+DATABASE_URL = (
+    os.getenv('DATABASE_URL')
+    or os.getenv('POSTGRES_URL')
+    or os.getenv('NEON_DATABASE_URL')
+    or ''
+).strip()
 DB_ENGINE = os.getenv('DB_ENGINE', 'sqlite').lower()
 if DATABASE_URL:
     DATABASES = {
