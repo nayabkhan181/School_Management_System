@@ -1,0 +1,29 @@
+[build]
+  publish = "dist"
+
+[[headers]]
+  for = "/*"
+  [headers.values]
+    X-Frame-Options = "DENY"
+    X-Content-Type-Options = "nosniff"
+    Referrer-Policy = "strict-origin-when-cross-origin"
+
+[[redirects]]
+  from = "/accounts/*"
+  to = "/index.html"
+  status = 302
+
+[[redirects]]
+  from = "/admin-panel/*"
+  to = "/index.html"
+  status = 302
+
+[[redirects]]
+  from = "/teacher/*"
+  to = "/index.html"
+  status = 302
+
+[[redirects]]
+  from = "/student/*"
+  to = "/index.html"
+  status = 302

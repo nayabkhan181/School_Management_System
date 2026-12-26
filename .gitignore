@@ -15,7 +15,9 @@ db.sqlite3-journal
 # Environment & Secrets
 .env
 api_key.txt
+secrets/
 *.json
+!vercel.json
 !package.json
 firebase-service-account.json
 *service-account*.json
@@ -25,11 +27,3 @@ firebase-service-account.json
 .idea/
 .DS_Store
 Thumbs.db
-
-.env
-api_key.txt
-secrets/
-
-api_key.txt
-.env
-secrets/

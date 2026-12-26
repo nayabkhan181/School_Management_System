@@ -1,5 +1,6 @@
 import json
 from django.contrib import messages
+from django.core.cache import cache
 from django.db.models import Q
 from django.http import JsonResponse
 from django.shortcuts import get_object_or_404, redirect, render
@@ -13,41 +14,45 @@ from .models import Announcement, ContactMessage, Facility, SchoolSettings
 
 def home(request):
     school = SchoolSettings.get_solo()
-    facilities = Facility.objects.all()
-    classes = AcademicClass.objects.all()
-    courses = Course.objects.all()
-    teachers = (
-        TeacherProfile.objects.select_related('user')
-        .prefetch_related('assigned_classes', 'assigned_subjects')
-        .filter(is_active_teacher=True)
-        .order_by('is_demo', '-id')
-    )
-    specializations = sorted(set(teachers.values_list('specialization', flat=True)))
-    resources = StudyResource.objects.select_related('academic_class', 'subject').all()[:8]
-    announcements = Announcement.objects.filter(audience__in=['ALL', 'PUBLIC'])[:5]
-    stats = {
-        'students_count': StudentProfile.objects.count(),
-        'teachers_count': teachers.count(),
-        'classes_count': classes.count(),
-        'courses_count': courses.count(),
-    }
-    return render(request, 'public/home.html', {
-        'school': school,
-        'facilities': facilities,
-        'classes': classes,
-        'courses': courses,
-        'teachers': teachers,
-        'specializations': specializations,
-        'resources': resources,
-        'announcements': announcements,
-        'stats': stats,
-    })
+    cached_ctx = cache.get('public_home_data_v1')
+    if cached_ctx is None:
+        facilities = list(Facility.objects.all())
+        classes = list(AcademicClass.objects.all())
+        courses = list(Course.objects.all())
+        teachers = list(
+            TeacherProfile.objects.select_related('user')
+            .prefetch_related('assigned_classes', 'assigned_subjects__academic_class')
+            .filter(is_active_teacher=True)
+            .order_by('is_demo', '-id')
+        )
+        specializations = sorted({t.specialization for t in teachers if t.specialization})
+        resources = list(StudyResource.objects.select_related('academic_class', 'subject').all()[:8])
+        announcements = list(Announcement.objects.filter(audience__in=['ALL', 'PUBLIC'])[:5])
+        stats = {
+            'students_count': StudentProfile.objects.count(),
+            'teachers_count': len(teachers),
+            'classes_count': len(classes),
+            'courses_count': len(courses),
+        }
+        cached_ctx = {
+            'facilities': facilities,
+            'classes': classes,
+            'courses': courses,
+            'teachers': teachers,
+            'specializations': specializations,
+            'resources': resources,
+            'announcements': announcements,
+            'stats': stats,
+        }
+        cache.set('public_home_data_v1', cached_ctx, timeout=120)
+
+    return render(request, 'public/home.html', {'school': school, **cached_ctx})
 
 
 def teachers_directory(request):
     teachers = (
         TeacherProfile.objects.select_related('user')
-        .prefetch_related('assigned_classes', 'assigned_subjects')
+        .prefetch_related('assigned_classes', 'assigned_subjects__academic_class')
         .filter(is_active_teacher=True)
         .order_by('is_demo', '-id')
     )

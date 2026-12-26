@@ -1,4 +1,5 @@
 from django.conf import settings
+from django.core.cache import cache
 from django.db import models
 
 
@@ -59,8 +60,16 @@ class SchoolSettings(models.Model):
 
     @classmethod
     def get_solo(cls):
+        cached = cache.get('school_settings_solo')
+        if cached is not None:
+            return cached
         obj, _ = cls.objects.get_or_create(pk=1)
+        cache.set('school_settings_solo', obj, timeout=300)
         return obj
+
+    def save(self, *args, **kwargs):
+        super().save(*args, **kwargs)
+        cache.set('school_settings_solo', self, timeout=300)
 
     def __str__(self):
         return self.school_name

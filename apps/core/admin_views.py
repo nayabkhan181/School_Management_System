@@ -24,25 +24,32 @@ from apps.teachers.models import TeacherProfile
 
 @admin_required
 def admin_dashboard(request):
-    today = date.today()
-    today_att = Attendance.objects.filter(date=today)
-    present_today = today_att.filter(status__in=['PRESENT', 'LATE']).count()
-    total_today = today_att.count()
-    today_att_pct = round((present_today / total_today) * 100, 1) if total_today > 0 else 0
+    from django.core.cache import cache
 
-    context = {
-        'total_students': StudentProfile.objects.count(),
-        'total_teachers': TeacherProfile.objects.count(),
-        'total_classes': AcademicClass.objects.count(),
-        'total_courses': Course.objects.count(),
-        'pending_admissions': AdmissionApplication.objects.filter(status='PENDING').count(),
-        'pending_teacher_reqs': TeacherRegistrationRequest.objects.filter(status='PENDING').count(),
-        'today_present': present_today,
-        'today_total': total_today,
-        'today_att_pct': today_att_pct,
-        'recent_activities': AuditLog.objects.select_related('user')[:10],
-        'security_alerts': SecurityLog.objects.filter(severity__in=['WARNING', 'CRITICAL'])[:8],
-    }
+    context = cache.get('admin_dashboard_ctx_v1')
+    if context is None:
+        today = date.today()
+        att_agg = Attendance.objects.filter(date=today).aggregate(
+            total=Count('id'),
+            present=Count('id', filter=Q(status__in=['PRESENT', 'LATE'])),
+        )
+        present_today = att_agg['present'] or 0
+        total_today = att_agg['total'] or 0
+        today_att_pct = round((present_today / total_today) * 100, 1) if total_today > 0 else 0
+
+        context = {
+            'total_students': StudentProfile.objects.count(),
+            'total_teachers': TeacherProfile.objects.count(),
+            'total_classes': AcademicClass.objects.count(),
+            'total_courses': Course.objects.count(),
+            'pending_admissions': AdmissionApplication.objects.filter(status='PENDING').count(),
+            'today_present': present_today,
+            'today_total': total_today,
+            'today_att_pct': today_att_pct,
+            'recent_activities': list(AuditLog.objects.select_related('user')[:10]),
+            'security_alerts': list(SecurityLog.objects.filter(severity__in=['WARNING', 'CRITICAL'])[:8]),
+        }
+        cache.set('admin_dashboard_ctx_v1', context, timeout=30)
     return render(request, 'admin_panel/dashboard.html', context)
 
 
@@ -969,6 +976,8 @@ def admin_security(request):
             sess = get_object_or_404(UserSession, id=request.POST.get('session_id'))
             sess.is_active = False
             sess.save(update_fields=['is_active'])
+            from django.core.cache import cache
+            cache.set(f'sess_active:{sess.session_key}', False, timeout=300)
             log_audit_event(request, f'Revoked session for {sess.user.username}', 'UserSession', sess.id)
             messages.warning(request, f'Session revoked for {sess.user.username}.')
         elif action == 'resolve_log':

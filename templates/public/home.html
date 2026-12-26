@@ -1,6 +1,11 @@
 {% extends 'base.html' %}
 {% load static %}
 {% block title %}{{ school.school_name|default:"Oakridge International Academy" }} | Official Website{% endblock %}
+{% block extra_css %}
+  {% if not school.hero_image %}
+    <link rel="preload" as="image" href="{% static 'img/school-hero.jpg' %}" fetchpriority="high">
+  {% endif %}
+{% endblock %}
 
 {% block body %}
 <!-- Navbar -->
@@ -303,7 +308,7 @@
              data-classes="|{% for c in teacher.assigned_classes.all %}{{ c.name|lower }}|{% endfor %}{% for s in teacher.assigned_subjects.all %}{{ s.academic_class.name|lower }}|{% endfor %}">
           <div class="card-modern p-4 h-100 d-flex flex-column text-center">
             <div class="mb-3 position-relative mx-auto">
-              <img src="{{ teacher.avatar_url }}" alt="{{ teacher.user.get_full_name }}" width="80" height="80" class="rounded-circle object-fit-cover border shadow-sm">
+              <img src="{{ teacher.avatar_url }}" alt="{{ teacher.user.get_full_name }}" width="80" height="80" loading="lazy" decoding="async" class="rounded-circle object-fit-cover border shadow-sm">
             </div>
             <div class="mb-2 d-flex justify-content-center flex-wrap gap-1">
               <span class="badge bg-primary-subtle text-primary">{{ teacher.specialization }}</span>
