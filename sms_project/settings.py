@@ -157,7 +157,11 @@ STORAGES = {
 }
 WHITENOISE_MAX_AGE = 86400 if DEBUG else 31536000
 if os.getenv('VERCEL'):
+    import tempfile
     WHITENOISE_USE_FINDERS = True
+    if not STATIC_ROOT.exists():
+        STATIC_ROOT = Path(tempfile.gettempdir()) / 'staticfiles'
+        STATIC_ROOT.mkdir(parents=True, exist_ok=True)
 
 MEDIA_URL = '/media/'
 MEDIA_ROOT = BASE_DIR / 'media'
